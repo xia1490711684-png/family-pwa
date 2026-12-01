@@ -6,11 +6,243 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="V58指挥舱">
-<meta http-equiv="refresh" content="0;url=https://lived-questionnaire-cabinet-push.trycloudflare.com/?token=YarUtmz--xeBnIz4xK5MXJv2">
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<meta http-equiv="Pragma" content="no-cache">
+<meta http-equiv="Expires" content="0">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
 <title>V58 实盘指挥舱</title>
-<script>location.replace("https://lived-questionnaire-cabinet-push.trycloudflare.com/?token=YarUtmz--xeBnIz4xK5MXJv2");</script>
+<style>
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    min-height: 100dvh;
+    background: #0b1120;
+    color: #e2e8f0;
+    font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Helvetica Neue", sans-serif;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 24px;
+  }
+  .card {
+    width: 100%;
+    max-width: 380px;
+    background: #111827;
+    border: 1px solid #1f2937;
+    border-radius: 18px;
+    padding: 26px 22px;
+    text-align: center;
+    box-shadow: 0 20px 50px rgba(0,0,0,0.45);
+  }
+  .badge {
+    display: inline-block;
+    font-size: 12px;
+    font-weight: 600;
+    color: #38bdf8;
+    background: rgba(56,189,248,0.12);
+    border: 1px solid rgba(56,189,248,0.28);
+    padding: 4px 10px;
+    border-radius: 999px;
+    margin-bottom: 14px;
+  }
+  h1 {
+    margin: 0 0 8px;
+    font-size: 20px;
+    font-weight: 700;
+    letter-spacing: 0.2px;
+  }
+  .status {
+    margin: 0 0 18px;
+    font-size: 14px;
+    color: #94a3b8;
+    line-height: 1.5;
+    word-break: break-all;
+  }
+  .spinner {
+    width: 30px;
+    height: 30px;
+    margin: 0 auto 16px;
+    border: 3px solid rgba(56,189,248,0.2);
+    border-top-color: #38bdf8;
+    border-radius: 50%;
+    animation: spin 0.8s linear infinite;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  .btns { display: none; flex-direction: column; gap: 10px; margin-top: 14px; }
+  .btn {
+    display: block;
+    width: 100%;
+    padding: 12px 14px;
+    border-radius: 12px;
+    text-decoration: none;
+    font-size: 15px;
+    font-weight: 600;
+    border: none;
+    cursor: pointer;
+  }
+  .btn-primary { background: #0284c7; color: #fff; }
+  .btn-secondary { background: #1e293b; color: #cbd5e1; border: 1px solid #334155; }
+  .meta { margin-top: 14px; font-size: 12px; color: #64748b; }
+</style>
 </head>
-<body style="background:#0b1120;color:#94a3b8;font-family:-apple-system,sans-serif;display:flex;align-items:center;justify-content:center;height:100dvh;margin:0;">
-正在进入 V58 实盘指挥舱...
+<body>
+  <div class="card">
+    <div class="badge">V58 永久固定入口</div>
+    <div class="spinner" id="spin"></div>
+    <h1>V58 实盘指挥舱</h1>
+    <p class="status" id="status">正在自动获取最新在线隧道...</p>
+    <div class="btns" id="btns">
+      <a class="btn btn-primary" id="btnWan" href="#">进入外网指挥舱</a>
+      <a class="btn btn-secondary" id="btnLan" href="#">家里同 Wi-Fi 局域网直连</a>
+      <button class="btn btn-secondary" onclick="location.reload()">重新检测最新隧道</button>
+    </div>
+    <div class="meta" id="meta">自动路由 · 重启电脑无需换网址</div>
+  </div>
+<script>
+(function () {
+  const NTFY_TOPIC = "v58_cmd_route_a7f3c91e4b82d506";
+  const LS_TOK = "v58_mobile_token_v1";
+  const LS_LAST = "v58_last_route_v1";
+
+  const statusEl = document.getElementById("status");
+  const spinEl = document.getElementById("spin");
+  const btnsEl = document.getElementById("btns");
+  const btnWan = document.getElementById("btnWan");
+  const btnLan = document.getElementById("btnLan");
+  const metaEl = document.getElementById("meta");
+
+  // 1. Capture optional token from #token=... or ?token=... and persist on this permanent origin
+  function getToken() {
+    try {
+      const qs = new URLSearchParams(location.search);
+      const hs = new URLSearchParams(location.hash.replace(/^#/, ""));
+      const t = hs.get("token") || hs.get("t") || qs.get("token") || qs.get("t") || "";
+      if (t) {
+        localStorage.setItem(LS_TOK, t);
+        if (history.replaceState) {
+          history.replaceState(null, "", location.pathname);
+        }
+        return t;
+      }
+      return localStorage.getItem(LS_TOK) || "";
+    } catch (e) {
+      return "";
+    }
+  }
+
+  const token = getToken();
+  const suffix = token ? ("/?token=" + encodeURIComponent(token)) : "/";
+
+  function withTimeout(promise, ms) {
+    return new Promise((resolve, reject) => {
+      const id = setTimeout(() => reject(new Error("timeout")), ms);
+      promise.then(v => { clearTimeout(id); resolve(v); }, e => { clearTimeout(id); reject(e); });
+    });
+  }
+
+  function validTunnel(u) {
+    return typeof u === "string" && /^https:\/\/[a-z0-9.-]+\.[a-z]{2,}/i.test(u.trim());
+  }
+
+  function parseTs(s) {
+    if (!s) return 0;
+    const norm = String(s).replace(" ", "T") + (String(s).includes("+") ? "" : "+08:00");
+    const ms = Date.parse(norm);
+    return Number.isFinite(ms) ? ms : 0;
+  }
+
+  async function fetchFromNtfy() {
+    const res = await withTimeout(
+      fetch("https://ntfy.sh/" + NTFY_TOPIC + "/json?poll=1&since=24h&_=" + Date.now(), { cache: "no-store" }),
+      4500
+    );
+    if (!res.ok) throw new Error("ntfy " + res.status);
+    const txt = await res.text();
+    const lines = txt.split(/\r?\n/).filter(Boolean);
+    for (let i = lines.length - 1; i >= 0; i--) {
+      try {
+        const ev = JSON.parse(lines[i]);
+        const msg = ev && ev.message ? JSON.parse(ev.message) : null;
+        if (msg && validTunnel(msg.tunnel)) {
+          return {
+            source: "ntfy",
+            tunnel: msg.tunnel.trim().replace(/\/+$/, ""),
+            lan: (msg.lan || "").trim().replace(/\/+$/, ""),
+            updated: msg.updated || "",
+            ts: parseTs(msg.updated) || ((ev.time || 0) * 1000)
+          };
+        }
+      } catch (e) {}
+    }
+    throw new Error("ntfy empty");
+  }
+
+  async function fetchFromRepoJson() {
+    const res = await withTimeout(
+      fetch("./route.json?_=" + Date.now(), { cache: "no-store" }),
+      3500
+    );
+    if (!res.ok) throw new Error("route.json " + res.status);
+    const msg = await res.json();
+    if (msg && validTunnel(msg.tunnel)) {
+      return {
+        source: "github",
+        tunnel: msg.tunnel.trim().replace(/\/+$/, ""),
+        lan: (msg.lan || "").trim().replace(/\/+$/, ""),
+        updated: msg.updated || "",
+        ts: parseTs(msg.updated)
+      };
+    }
+    throw new Error("route.json invalid");
+  }
+
+  function getCached() {
+    try {
+      const raw = localStorage.getItem(LS_LAST);
+      if (!raw) return null;
+      const obj = JSON.parse(raw);
+      return obj && validTunnel(obj.tunnel) ? obj : null;
+    } catch (e) {
+      return null;
+    }
+  }
+
+  async function run() {
+    const results = await Promise.allSettled([fetchFromNtfy(), fetchFromRepoJson()]);
+    const okList = results.filter(r => r.status === "fulfilled" && r.value).map(r => r.value);
+    okList.sort((a, b) => (b.ts || 0) - (a.ts || 0));
+
+    let chosen = okList[0] || getCached();
+    if (!chosen) {
+      spinEl.style.display = "none";
+      statusEl.textContent = "暂未获取到在线隧道，请确认笔记本已开机连网后重试。";
+      btnsEl.style.display = "flex";
+      btnWan.style.display = "none";
+      btnLan.href = "http://192.168.31.121:18899" + suffix;
+      return;
+    }
+
+    try { localStorage.setItem(LS_LAST, JSON.stringify(chosen)); } catch (e) {}
+
+    const targetWan = chosen.tunnel + suffix;
+    const targetLan = (chosen.lan || "http://192.168.31.121:18899") + suffix;
+
+    btnWan.href = targetWan;
+    btnLan.href = targetLan;
+    metaEl.textContent = "路由源: " + chosen.source + (chosen.updated ? (" · 更新: " + chosen.updated) : "");
+    statusEl.textContent = "已锁定最新隧道，正在自动进入...";
+
+    // Show manual buttons after 1.8s in case browser blocks/delays redirect
+    setTimeout(() => {
+      spinEl.style.display = "none";
+      btnsEl.style.display = "flex";
+    }, 1800);
+
+    location.replace(targetWan);
+  }
+
+  run();
+})();
+</script>
 </body>
 </html>
