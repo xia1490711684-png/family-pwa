@@ -22,15 +22,15 @@
     display: flex;
     align-items: center;
     justify-content: center;
-    padding: 24px;
+    padding: 16px;
   }
   .card {
     width: 100%;
-    max-width: 380px;
+    max-width: 440px;
     background: #111827;
     border: 1px solid #1f2937;
     border-radius: 18px;
-    padding: 26px 22px;
+    padding: 22px 18px;
     text-align: center;
     box-shadow: 0 20px 50px rgba(0,0,0,0.45);
   }
@@ -43,84 +43,117 @@
     border: 1px solid rgba(56,189,248,0.28);
     padding: 4px 10px;
     border-radius: 999px;
-    margin-bottom: 14px;
+    margin-bottom: 12px;
   }
-  h1 {
-    margin: 0 0 8px;
-    font-size: 20px;
-    font-weight: 700;
-    letter-spacing: 0.2px;
+  .badge.offline {
+    color: #fbbf24;
+    background: rgba(251,191,36,0.12);
+    border-color: rgba(251,191,36,0.3);
   }
-  .status {
-    margin: 0 0 18px;
-    font-size: 14px;
-    color: #94a3b8;
-    line-height: 1.5;
-    word-break: break-all;
-  }
+  h1 { margin: 0 0 8px; font-size: 20px; font-weight: 700; }
+  .status { margin: 0 0 16px; font-size: 13px; color: #94a3b8; line-height: 1.5; word-break: break-all; }
   .spinner {
-    width: 30px;
-    height: 30px;
-    margin: 0 auto 16px;
-    border: 3px solid rgba(56,189,248,0.2);
-    border-top-color: #38bdf8;
-    border-radius: 50%;
-    animation: spin 0.8s linear infinite;
+    width: 30px; height: 30px; margin: 0 auto 14px;
+    border: 3px solid rgba(56,189,248,0.2); border-top-color: #38bdf8;
+    border-radius: 50%; animation: spin 0.8s linear infinite;
   }
   @keyframes spin { to { transform: rotate(360deg); } }
-  .btns { display: none; flex-direction: column; gap: 10px; margin-top: 14px; }
+  .btns { display: none; gap: 8px; margin-top: 12px; flex-wrap: wrap; }
   .btn {
-    display: block;
-    width: 100%;
-    padding: 12px 14px;
+    flex: 1 1 45%;
+    display: inline-block;
+    padding: 11px 12px;
     border-radius: 12px;
     text-decoration: none;
-    font-size: 15px;
+    font-size: 14px;
     font-weight: 600;
     border: none;
     cursor: pointer;
+    text-align: center;
   }
   .btn-primary { background: #0284c7; color: #fff; }
   .btn-secondary { background: #1e293b; color: #cbd5e1; border: 1px solid #334155; }
-  .meta { margin-top: 14px; font-size: 12px; color: #64748b; }
+  .meta { margin-top: 12px; font-size: 11px; color: #64748b; }
+
+  /* Offline encrypted read-only snapshot UI */
+  #offlineWrap { display: none; text-align: left; margin-top: 14px; border-top: 1px solid #1f2937; padding-top: 14px; }
+  .kpi-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin-bottom: 12px; }
+  .kpi {
+    background: #0f172a; border: 1px solid #1e293b; border-radius: 12px; padding: 10px 12px;
+  }
+  .kpi .lbl { font-size: 11px; color: #94a3b8; margin-bottom: 3px; }
+  .kpi .val { font-size: 16px; font-weight: 700; color: #f8fafc; }
+  .kpi .sub { font-size: 11px; color: #64748b; margin-top: 2px; }
+  .pos { color: #f87171 !important; }
+  .neg { color: #34d399 !important; }
+  .sec-title {
+    font-size: 12px; font-weight: 700; color: #94a3b8;
+    margin: 12px 0 6px; letter-spacing: 0.4px;
+  }
+  .row-item {
+    background: #0f172a; border: 1px solid #1e293b; border-radius: 10px;
+    padding: 9px 11px; margin-bottom: 6px; font-size: 12px; line-height: 1.5;
+  }
+  .row-top { display: flex; justify-content: space-between; font-weight: 700; font-size: 13px; }
+  .row-sub { color: #94a3b8; font-size: 11px; margin-top: 2px; }
+  .unlock-box { display: none; margin-top: 12px; text-align: left; }
+  .unlock-box input {
+    width: 100%; padding: 10px 12px; border-radius: 10px; border: 1px solid #334155;
+    background: #0f172a; color: #fff; font-size: 14px; margin-bottom: 8px;
+  }
 </style>
 </head>
 <body>
   <div class="card">
-    <div class="badge">V58 永久固定入口</div>
+    <div class="badge" id="badge">V58 永久固定入口</div>
     <div class="spinner" id="spin"></div>
     <h1>V58 实盘指挥舱</h1>
-    <p class="status" id="status">正在自动获取最新在线隧道...</p>
+    <p class="status" id="status">正在探测实时在线隧道...</p>
+
     <div class="btns" id="btns">
-      <a class="btn btn-primary" id="btnWan" href="#">进入外网指挥舱</a>
-      <a class="btn btn-secondary" id="btnLan" href="#">家里同 Wi-Fi 局域网直连</a>
-      <button class="btn btn-secondary" onclick="location.reload()">重新检测最新隧道</button>
+      <a class="btn btn-primary" id="btnWan" href="#">直连外网实盘</a>
+      <a class="btn btn-secondary" id="btnLan" href="#">同 Wi-Fi 直连</a>
+      <button class="btn btn-secondary" onclick="location.replace(location.pathname)">重新检测</button>
     </div>
-    <div class="meta" id="meta">自动路由 · 重启电脑无需换网址</div>
+
+    <div class="unlock-box" id="unlockBox">
+      <input type="password" id="tokInput" placeholder="输入免密令牌（仅存本机）解锁离线快照">
+      <button class="btn btn-primary" style="width:100%" id="btnUnlock">解锁 24×7 加密快照</button>
+    </div>
+
+    <div id="offlineWrap"></div>
+    <div class="meta" id="meta">双通道自动路由 · 离线自动切换加密只读快照</div>
   </div>
+
 <script>
 (function () {
   const NTFY_TOPIC = "v58_cmd_route_a7f3c91e4b82d506";
   const LS_TOK = "v58_mobile_token_v1";
   const LS_LAST = "v58_last_route_v1";
 
+  const badgeEl = document.getElementById("badge");
   const statusEl = document.getElementById("status");
   const spinEl = document.getElementById("spin");
   const btnsEl = document.getElementById("btns");
   const btnWan = document.getElementById("btnWan");
   const btnLan = document.getElementById("btnLan");
   const metaEl = document.getElementById("meta");
+  const offlineWrap = document.getElementById("offlineWrap");
+  const unlockBox = document.getElementById("unlockBox");
+  const tokInput = document.getElementById("tokInput");
+  const btnUnlock = document.getElementById("btnUnlock");
 
-  // 1. Capture optional token from #token=... or ?token=... and persist on this permanent origin
+  const qsAll = new URLSearchParams(location.search);
+  const forceOfflinePreview = qsAll.get("offline") === "1";
+
   function getToken() {
     try {
-      const qs = new URLSearchParams(location.search);
       const hs = new URLSearchParams(location.hash.replace(/^#/, ""));
-      const t = hs.get("token") || hs.get("t") || qs.get("token") || qs.get("t") || "";
+      const t = hs.get("token") || hs.get("t") || qsAll.get("token") || qsAll.get("t") || "";
       if (t) {
         localStorage.setItem(LS_TOK, t);
         if (history.replaceState) {
-          history.replaceState(null, "", location.pathname);
+          history.replaceState(null, "", location.pathname + (forceOfflinePreview ? "?offline=1" : ""));
         }
         return t;
       }
@@ -130,8 +163,8 @@
     }
   }
 
-  const token = getToken();
-  const suffix = token ? ("/?token=" + encodeURIComponent(token)) : "/";
+  let token = getToken();
+  function buildSuffix() { return token ? ("/?token=" + encodeURIComponent(token)) : "/"; }
 
   function withTimeout(promise, ms) {
     return new Promise((resolve, reject) => {
@@ -154,7 +187,7 @@
   async function fetchFromNtfy() {
     const res = await withTimeout(
       fetch("https://ntfy.sh/" + NTFY_TOPIC + "/json?poll=1&since=24h&_=" + Date.now(), { cache: "no-store" }),
-      4500
+      4000
     );
     if (!res.ok) throw new Error("ntfy " + res.status);
     const txt = await res.text();
@@ -178,10 +211,7 @@
   }
 
   async function fetchFromRepoJson() {
-    const res = await withTimeout(
-      fetch("./route.json?_=" + Date.now(), { cache: "no-store" }),
-      3500
-    );
+    const res = await withTimeout(fetch("./route.json?_=" + Date.now(), { cache: "no-store" }), 3500);
     if (!res.ok) throw new Error("route.json " + res.status);
     const msg = await res.json();
     if (msg && validTunnel(msg.tunnel)) {
@@ -202,43 +232,181 @@
       if (!raw) return null;
       const obj = JSON.parse(raw);
       return obj && validTunnel(obj.tunnel) ? obj : null;
+    } catch (e) { return null; }
+  }
+
+  async function probeLiveHealth(tunnelUrl) {
+    try {
+      const res = await withTimeout(
+        fetch(tunnelUrl + "/api/health?_=" + Date.now(), { mode: "cors", cache: "no-store" }),
+        3500
+      );
+      if (!res.ok) return false;
+      const j = await res.json();
+      return Boolean(j && j.ok === true);
     } catch (e) {
-      return null;
+      return false;
     }
+  }
+
+  function b64ToBytes(b64) {
+    const bin = atob(b64);
+    const out = new Uint8Array(bin.length);
+    for (let i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
+    return out;
+  }
+
+  async function decryptSnapshot(encObj, pass) {
+    const enc = new TextEncoder();
+    const keyMat = await crypto.subtle.importKey("raw", enc.encode(pass), "PBKDF2", false, ["deriveKey"]);
+    const aesKey = await crypto.subtle.deriveKey(
+      { name: "PBKDF2", salt: b64ToBytes(encObj.salt), iterations: encObj.iter || 100000, hash: "SHA-256" },
+      keyMat,
+      { name: "AES-GCM", length: 256 },
+      false,
+      ["decrypt"]
+    );
+    const plainBuf = await crypto.subtle.decrypt(
+      { name: "AES-GCM", iv: b64ToBytes(encObj.iv) },
+      aesKey,
+      b64ToBytes(encObj.ct)
+    );
+    return JSON.parse(new TextDecoder().decode(plainBuf));
+  }
+
+  function esc(s) {
+    return String(s == null ? "" : s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  }
+
+  function fmtNum(v, d) {
+    const n = Number(v);
+    return Number.isFinite(n) ? n.toLocaleString("zh-CN", { minimumFractionDigits: d, maximumFractionDigits: d }) : "-";
+  }
+
+  function renderOfflineSnapshot(snap) {
+    const a = snap.account || {};
+    const m = snap.macro || {};
+    const au = snap.audit || {};
+    const held = snap.held || [];
+    const sells = snap.sells || [];
+    const buys = (snap.buys_b1 || []).concat(snap.buys_b2 || []);
+
+    let html = "";
+    html += '<div class="kpi-grid">';
+    html += `<div class="kpi"><div class="lbl">总净值 (RMB)</div><div class="val">¥${fmtNum(a.nav_rmb, 2)}</div><div class="sub">单位净值 ${fmtNum(a.shadow_nav, 4)} · 回撤 ${fmtNum(a.dd_pct, 2)}%</div></div>`;
+    html += `<div class="kpi"><div class="lbl">可用现金 / 槽位</div><div class="val">¥${fmtNum(a.cash_rmb, 2)}</div><div class="sub">S212有效槽位 ${esc(a.slots_cap)} / ${esc(a.slots_nom)}</div></div>`;
+    html += `<div class="kpi"><div class="lbl">宏观总闸 & 宽度</div><div class="val">${m.regime_on ? "🟢 开启" : "🔴 关闸"}</div><div class="sub">B20 ${(Number(m.b20||0)*100).toFixed(1)}% · 斜率 ${(Number(m.slope3||0)*100).toFixed(1)}%</div></div>`;
+    html += `<div class="kpi"><div class="lbl">系统巡检状态</div><div class="val">${esc(au.passed)} / ${esc(au.total)} 通过</div><div class="sub">${esc(au.at || "-")}</div></div>`;
+    html += "</div>";
+
+    html += `<div class="sec-title">📌 当前持仓 (${held.length} 只 · 信号日 ${esc(snap.signal_eod_date)})</div>`;
+    if (!held.length) {
+      html += '<div class="row-item"><div class="row-sub">当前空仓现金防守</div></div>';
+    } else {
+      for (const h of held) {
+        const rc = Number(h.ret_pct) >= 0 ? "pos" : "neg";
+        html += `<div class="row-item">
+          <div class="row-top"><span>${esc(h.name)} <span style="color:#64748b;font-weight:500">${esc(h.code)}</span></span><span class="${rc}">${Number(h.ret_pct)>=0?"+":""}${fmtNum(h.ret_pct,2)}%</span></div>
+          <div class="row-sub">${esc(h.shares)}股 · 成本 ${fmtNum(h.cost,3)} · 收盘 ${fmtNum(h.close,2)} · 止损底线 ${fmtNum(h.stop,2)} · 仓位 ${fmtNum(h.wt_pct,1)}% (第${esc(h.hold_d)}天)</div>
+        </div>`;
+      }
+    }
+
+    html += `<div class="sec-title">📋 次日作战指令 (卖 ${sells.length} · 买 ${buys.length})</div>`;
+    if (!sells.length && !buys.length) {
+      html += '<div class="row-item"><div class="row-sub">无新增买卖挂单 · 按既有持仓与逆回购纪律执行</div></div>';
+    } else {
+      for (const o of sells) {
+        html += `<div class="row-item"><div class="row-top"><span class="neg">卖 ${esc(o.name)} ${esc(o.code)}</span><span>${esc(o.shares)}股 @ ${esc(o.price)}</span></div><div class="row-sub">${esc(o.reason)}</div></div>`;
+      }
+      for (const o of buys) {
+        html += `<div class="row-item"><div class="row-top"><span class="pos">买 ${esc(o.name)} ${esc(o.code)}</span><span>${esc(o.shares)}股 @ ${esc(o.price)}</span></div><div class="row-sub">${esc(o.reason)}</div></div>`;
+      }
+    }
+    html += `<div class="meta" style="text-align:center">作战单生成：${esc(snap.generated_at_bj)} · 仅只读查看（${snap.dry_run_only ? "DRY_RUN" : "LIVE"}）</div>`;
+
+    offlineWrap.innerHTML = html;
+    offlineWrap.style.display = "block";
+    unlockBox.style.display = "none";
+  }
+
+  async function showOfflineMode(chosen) {
+    spinEl.style.display = "none";
+    badgeEl.textContent = "🌙 24×7 离线加密只读模式";
+    badgeEl.className = "badge offline";
+    statusEl.textContent = forceOfflinePreview
+      ? "当前为离线只读兜底预览模式（实盘在线时会自动秒进完整指挥舱）。"
+      : "笔记本当前休眠或离线，已自动切换至 AES-256 加密只读快照：";
+    btnsEl.style.display = "flex";
+    const sfx = buildSuffix();
+    if (chosen && chosen.tunnel) {
+      btnWan.href = chosen.tunnel + sfx;
+      btnWan.style.display = "inline-block";
+    } else {
+      btnWan.style.display = "none";
+    }
+    btnLan.href = ((chosen && chosen.lan) || "http://192.168.31.121:18899") + sfx;
+
+    let encObj = null;
+    try {
+      const r = await withTimeout(fetch("./snapshot.enc.json?_=" + Date.now(), { cache: "no-store" }), 4500);
+      if (r.ok) encObj = await r.json();
+    } catch (e) {}
+
+    if (!encObj || !encObj.ct) {
+      offlineWrap.innerHTML = '<div class="row-item"><div class="row-sub">暂未拉取到离线快照文件，请点击上方重试。</div></div>';
+      offlineWrap.style.display = "block";
+      return;
+    }
+
+    async function tryUnlock(pass) {
+      try {
+        const snap = await decryptSnapshot(encObj, pass);
+        renderOfflineSnapshot(snap);
+        return true;
+      } catch (e) {
+        return false;
+      }
+    }
+
+    if (token && await tryUnlock(token)) {
+      return;
+    }
+
+    unlockBox.style.display = "block";
+    btnUnlock.onclick = async () => {
+      const v = tokInput.value.trim();
+      if (!v) return;
+      if (await tryUnlock(v)) {
+        token = v;
+        try { localStorage.setItem(LS_TOK, v); } catch (e) {}
+      } else {
+        statusEl.textContent = "令牌校验失败，请确认后重试。";
+      }
+    };
   }
 
   async function run() {
     const results = await Promise.allSettled([fetchFromNtfy(), fetchFromRepoJson()]);
     const okList = results.filter(r => r.status === "fulfilled" && r.value).map(r => r.value);
     okList.sort((a, b) => (b.ts || 0) - (a.ts || 0));
+    const chosen = okList[0] || getCached();
 
-    let chosen = okList[0] || getCached();
-    if (!chosen) {
-      spinEl.style.display = "none";
-      statusEl.textContent = "暂未获取到在线隧道，请确认笔记本已开机连网后重试。";
-      btnsEl.style.display = "flex";
-      btnWan.style.display = "none";
-      btnLan.href = "http://192.168.31.121:18899" + suffix;
-      return;
+    if (chosen) {
+      try { localStorage.setItem(LS_LAST, JSON.stringify(chosen)); } catch (e) {}
+      metaEl.textContent = "路由源: " + chosen.source + (chosen.updated ? (" · 更新: " + chosen.updated) : "");
     }
 
-    try { localStorage.setItem(LS_LAST, JSON.stringify(chosen)); } catch (e) {}
+    if (!forceOfflinePreview && chosen && chosen.tunnel) {
+      const alive = await probeLiveHealth(chosen.tunnel);
+      if (alive) {
+        statusEl.textContent = "实盘指挥舱在线，正在自动进入...";
+        location.replace(chosen.tunnel + buildSuffix());
+        return;
+      }
+    }
 
-    const targetWan = chosen.tunnel + suffix;
-    const targetLan = (chosen.lan || "http://192.168.31.121:18899") + suffix;
-
-    btnWan.href = targetWan;
-    btnLan.href = targetLan;
-    metaEl.textContent = "路由源: " + chosen.source + (chosen.updated ? (" · 更新: " + chosen.updated) : "");
-    statusEl.textContent = "已锁定最新隧道，正在自动进入...";
-
-    // Show manual buttons after 1.8s in case browser blocks/delays redirect
-    setTimeout(() => {
-      spinEl.style.display = "none";
-      btnsEl.style.display = "flex";
-    }, 1800);
-
-    location.replace(targetWan);
+    await showOfflineMode(chosen);
   }
 
   run();
