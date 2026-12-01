@@ -1,5 +1,5 @@
 {
-  "tunnel": "https://subject-penny-various-done.trycloudflare.com",
+  "tunnel": "https://api.trycloudflare.com",
   "lan": "http://192.168.31.121:18899",
-  "updated": "2026-12-01 20:58:13"
+  "updated": "2026-12-01 21:30:46"
 }
