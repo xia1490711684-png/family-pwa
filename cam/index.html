@@ -912,14 +912,16 @@ const CAMS_2K = ['客厅_小米摄像机2K', '餐厅_小米摄像机2K'];
 const IS_CLOUD_SHELL = window.location.hostname.endsWith('github.io');
 const IS_MOBILE = /iPhone|iPad|iPod|Android/i.test(navigator.userAgent);
 const EMBEDDED_TUNNEL = 'https://polls-carter-overnight-fastest.trycloudflare.com';
-const EMBEDDED_IPV6 = 'http://[240e:363:3d24:e500:f03a:3dfd:cbb3:461]:47822';
+const EMBEDDED_IPV6 = 'http://[240e:363:3d24:e500:bcf8:ef06:1f:b214]:47822';
 const NTFY_TOPIC = 'xia_mihome_2k_nvr_dd39c79a';
+const _cachedApiBase = localStorage.getItem('nvr_api_base') || '';
+const _embTunnel = (EMBEDDED_TUNNEL && !EMBEDDED_TUNNEL.startsWith('__')) ? EMBEDDED_TUNNEL : '';
 let API_BASE = IS_CLOUD_SHELL
-  ? ((EMBEDDED_TUNNEL && !EMBEDDED_TUNNEL.startsWith('__')) ? EMBEDDED_TUNNEL : (localStorage.getItem('nvr_api_base') || ''))
+  ? ((_embTunnel && _embTunnel.includes('.cpolar.')) ? _embTunnel : ((_cachedApiBase && _cachedApiBase.includes('.cpolar.')) ? _cachedApiBase : (_embTunnel || _cachedApiBase)))
   : '';
 let qualityMode = localStorage.getItem('nvr_qual_mode_lan_v47') || '2k';
 let tunnelForceMode = '';
-if (!IS_CLOUD_SHELL && !window.location.hostname.includes('trycloudflare.com')) {
+if (!IS_CLOUD_SHELL && !window.location.hostname.includes('trycloudflare.com') && !window.location.hostname.includes('.cpolar.')) {
   try {
     document.getElementById('videoA').crossOrigin = 'anonymous';
     document.getElementById('videoB').crossOrigin = 'anonymous';
@@ -1059,7 +1061,8 @@ function isRemoteTunnelLink() {
   return Boolean(
     IS_CLOUD_SHELL ||
     window.location.hostname.includes('trycloudflare.com') ||
-    (API_BASE && API_BASE.includes('trycloudflare.com'))
+    window.location.hostname.includes('.cpolar.') ||
+    (API_BASE && (API_BASE.includes('trycloudflare.com') || API_BASE.includes('.cpolar.')))
   );
 }
 
@@ -1312,8 +1315,18 @@ async function discoverApiBase(forceRediscover) {
   }
 
   if (epJson && epJson.tunnel && epJson.tunnel.startsWith('https://') && epJson.tunnel !== API_BASE) {
-    applyNewBase(epJson.tunnel, epJson.ipv6_direct);
-    return;
+    try {
+      const rNew = await fetchWithTimeout(epJson.tunnel + '/api/live_info?t=' + Date.now(), 4000);
+      if (rNew.ok) {
+        applyNewBase(epJson.tunnel, epJson.ipv6_direct);
+        const badge0 = document.getElementById('netBadge');
+        if (!detectedLanUrl && badge0) {
+          badge0.textContent = epJson.tunnel.includes('.cpolar.') ? '🇨🇳 国内直连秒开' : '🌐 5G / Wi-Fi 极速已连接';
+          badge0.style.color = '#10b981';
+        }
+        return;
+      }
+    } catch (e) {}
   }
 
   if (bootOk) {
@@ -1322,17 +1335,27 @@ async function discoverApiBase(forceRediscover) {
     if (!stateData) fetchState();
     const badge = document.getElementById('netBadge');
     if (!detectedLanUrl) {
-      badge.textContent = '🌐 5G / Wi-Fi 极速已连接';
+      badge.textContent = (API_BASE && API_BASE.includes('.cpolar.')) ? '🇨🇳 国内直连秒开' : '🌐 5G / Wi-Fi 极速已连接';
       badge.style.color = '#10b981';
     }
     return;
   }
 
-  if (epJson && epJson.tunnel && epJson.tunnel !== initialBase) {
+  const _candTunnels = [];
+  if (epJson && epJson.tunnel && epJson.tunnel.startsWith('https://')) _candTunnels.push(epJson.tunnel);
+  if (epJson && epJson.tunnel_cpolar && epJson.tunnel_cpolar.startsWith('https://') && !_candTunnels.includes(epJson.tunnel_cpolar)) _candTunnels.push(epJson.tunnel_cpolar);
+  if (epJson && epJson.tunnel_cf && epJson.tunnel_cf.startsWith('https://') && !_candTunnels.includes(epJson.tunnel_cf)) _candTunnels.push(epJson.tunnel_cf);
+  for (const _tu of _candTunnels) {
+    if (_tu === initialBase) continue;
     try {
-      const r2 = await fetchWithTimeout(epJson.tunnel + '/api/live_info?t=' + Date.now(), 3000);
+      const r2 = await fetchWithTimeout(_tu + '/api/live_info?t=' + Date.now(), 3500);
       if (r2.ok) {
-        applyNewBase(epJson.tunnel, epJson.ipv6_direct);
+        applyNewBase(_tu, epJson.ipv6_direct);
+        const badge2 = document.getElementById('netBadge');
+        if (!detectedLanUrl && badge2) {
+          badge2.textContent = _tu.includes('.cpolar.') ? '🇨🇳 国内直连秒开' : '🌐 5G / Wi-Fi 备用隧道已连接';
+          badge2.style.color = '#10b981';
+        }
         return;
       }
     } catch (e) {}
@@ -2974,8 +2997,8 @@ function hideScrubThumbCard(floatId) {
 function shouldUseCloudFastSlice(f) {
   if (!f || !f.name || !f.name.includes('_2小时连续录像.mp4')) return false;
   if (IS_CLOUD_SHELL) return true;
-  if (API_BASE && API_BASE.includes('trycloudflare.com')) return true;
-  if (location.hostname.includes('trycloudflare.com')) return true;
+  if (API_BASE && (API_BASE.includes('trycloudflare.com') || API_BASE.includes('.cpolar.'))) return true;
+  if (location.hostname.includes('trycloudflare.com') || location.hostname.includes('.cpolar.')) return true;
   return false;
 }
 
