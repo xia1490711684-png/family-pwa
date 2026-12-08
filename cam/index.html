@@ -602,6 +602,213 @@
   box-shadow: 0 2px 8px rgba(239, 68, 68, 0.5);
 }
 
+
+/* === v60 AI Vision Tracking Overlay + Live Subtitle + AI Events Feed === */
+#aiBoxCanvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 4;
+  pointer-events: none;
+}
+.ai-subtitle-pill {
+  position: absolute;
+  left: 50%;
+  bottom: 52px;
+  transform: translateX(-50%);
+  max-width: 88%;
+  z-index: 9;
+  background: rgba(10, 15, 30, 0.84);
+  backdrop-filter: blur(8px);
+  border: 1px solid rgba(251, 191, 36, 0.55);
+  color: #fef3c7;
+  padding: 6px 13px;
+  border-radius: 999px;
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.2px;
+  box-shadow: 0 4px 18px rgba(0, 0, 0, 0.55);
+  pointer-events: none;
+  display: none;
+  text-align: center;
+  line-height: 1.35;
+}
+.ai-live-status-chip {
+  position: absolute;
+  left: 10px;
+  top: 40px;
+  z-index: 8;
+  display: none;
+  align-items: center;
+  gap: 5px;
+  background: rgba(6, 78, 59, 0.84);
+  border: 1px solid rgba(52, 211, 153, 0.72);
+  color: #a7f3d0;
+  padding: 3px 9px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 800;
+  pointer-events: none;
+  backdrop-filter: blur(6px);
+}
+.tab-btn.ai-tab.active {
+  background: linear-gradient(135deg, #059669, #0284c7);
+  color: #fff;
+  border-color: rgba(52, 211, 153, 0.7);
+  box-shadow: 0 3px 12px rgba(16, 185, 129, 0.35);
+}
+.ai-panel {
+  background: rgba(15, 23, 42, 0.86);
+  border: 1px solid rgba(56, 189, 248, 0.22);
+  border-radius: 14px;
+  padding: 12px;
+  margin-top: 8px;
+}
+.ai-engine-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  align-items: center;
+  justify-content: space-between;
+  padding: 8px 10px;
+  border-radius: 10px;
+  background: rgba(16, 185, 129, 0.08);
+  border: 1px solid rgba(16, 185, 129, 0.28);
+  margin-bottom: 10px;
+  font-size: 11.5px;
+  color: #a7f3d0;
+}
+.ai-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+  align-items: center;
+  margin-bottom: 10px;
+}
+.ai-search-inp {
+  flex: 1;
+  min-width: 150px;
+  background: rgba(15, 23, 42, 0.9);
+  border: 1px solid rgba(148, 163, 184, 0.35);
+  color: #f8fafc;
+  border-radius: 9px;
+  padding: 7px 10px;
+  font-size: 13px;
+  outline: none;
+}
+.ai-search-inp:focus {
+  border-color: #38bdf8;
+}
+.ai-date-sel {
+  background: rgba(15, 23, 42, 0.9);
+  border: 1px solid rgba(148, 163, 184, 0.35);
+  color: #e2e8f0;
+  border-radius: 9px;
+  padding: 7px 9px;
+  font-size: 12.5px;
+}
+.ai-filter-row {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+  margin-bottom: 10px;
+}
+.ai-f-chip {
+  padding: 5px 11px;
+  border-radius: 999px;
+  border: 1px solid rgba(148, 163, 184, 0.32);
+  background: rgba(30, 41, 59, 0.72);
+  color: #cbd5e1;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.ai-f-chip.active {
+  background: linear-gradient(135deg, #0ea5e9, #10b981);
+  color: #fff;
+  border-color: transparent;
+}
+.ai-events-list {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  max-height: 580px;
+  overflow-y: auto;
+}
+.ai-ev-card {
+  display: flex;
+  gap: 10px;
+  align-items: stretch;
+  background: rgba(30, 41, 59, 0.78);
+  border: 1px solid rgba(148, 163, 184, 0.22);
+  border-radius: 12px;
+  padding: 8px;
+  cursor: pointer;
+  transition: transform 0.12s ease, border-color 0.15s ease;
+}
+.ai-ev-card:hover, .ai-ev-card:active {
+  border-color: rgba(56, 189, 248, 0.7);
+  transform: translateY(-1px);
+}
+.ai-ev-card.type-speech { border-left: 3px solid #f59e0b; }
+.ai-ev-card.type-person { border-left: 3px solid #10b981; }
+.ai-ev-card.type-pet { border-left: 3px solid #c084fc; }
+.ai-ev-thumb {
+  width: 118px;
+  height: 68px;
+  border-radius: 8px;
+  object-fit: cover;
+  background: #020617;
+  flex-shrink: 0;
+  border: 1px solid rgba(148, 163, 184, 0.25);
+}
+.ai-ev-body {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 3px;
+}
+.ai-ev-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+.ai-ev-title {
+  font-size: 13.5px;
+  font-weight: 800;
+  color: #f8fafc;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.ai-ev-time {
+  font-size: 11.5px;
+  font-weight: 700;
+  color: #38bdf8;
+  font-variant-numeric: tabular-nums;
+  flex-shrink: 0;
+}
+.ai-ev-quote {
+  font-size: 12.5px;
+  color: #fde68a;
+  background: rgba(245, 158, 11, 0.12);
+  border-left: 2px solid #f59e0b;
+  padding: 3px 7px;
+  border-radius: 4px;
+  line-height: 1.38;
+  word-break: break-word;
+}
+.ai-ev-meta {
+  font-size: 11px;
+  color: #94a3b8;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
 </style>
 </head>
 <body>
@@ -620,11 +827,12 @@
     <span id="teleSpec">左右滑动画面可 0.03s 瞬切机位</span>
   </div>
 
-  <!-- 3 Core Functional Tabs -->
+  <!-- 4 Core Functional Tabs -->
   <div class="tabs-bar">
     <div class="tab-btn live-tab active" id="tabLive" onclick="switchTab('live')">🔴 实时直播</div>
-    <div class="tab-btn" id="tabRecent" onclick="switchTab('recent')">🕒 近2小时刻度轴</div>
-    <div class="tab-btn cloud-tab" id="tabCloud" onclick="switchTab('cloud')">☁️ 20TB云盘全量库</div>
+    <div class="tab-btn ai-tab" id="tabAi" onclick="switchTab('ai')">🧠 AI智能事件</div>
+    <div class="tab-btn" id="tabRecent" onclick="switchTab('recent')">🕒 近2小时</div>
+    <div class="tab-btn cloud-tab" id="tabCloud" onclick="switchTab('cloud')">☁️ 20TB云盘</div>
   </div>
 
   <!-- Device Selector (with Green Hot-Standby Indicator Dot!) -->
@@ -654,7 +862,10 @@
       <img id="livePosterOverlay" alt="" style="position:absolute;inset:0;width:100%;height:100%;object-fit:contain;z-index:3;pointer-events:none;display:none;background:#000;transition:opacity 0.2s ease;">
       <video id="videoA" autoplay muted playsinline webkit-playsinline style="z-index:2;opacity:1;"></video>
       <video id="videoB" muted playsinline webkit-playsinline style="z-index:1;opacity:0;pointer-events:none;"></video>
+      <canvas id="aiBoxCanvas"></canvas>
     </div>
+    <div class="ai-live-status-chip" id="aiLiveStatusChip">👤 检测到人员</div>
+    <div class="ai-subtitle-pill" id="aiSubtitlePill"></div>
     <div class="dual-badges" id="dualBadges">
       <button class="dual-cam-pill audio-on" id="dualPillA" onclick="switchDualAudio(0)">🛋️ 客厅 2K · 🔊 正在收听</button>
       <button class="dual-cam-pill" id="dualPillB" onclick="switchDualAudio(1)">🍽️ 餐厅 2K · 🔇 点此收听</button>
@@ -714,7 +925,28 @@
     <button class="act-btn" onclick="togglePictureInPicture()">📺 小窗画中画</button>
     <button class="act-btn" id="dlClipBtn" onclick="exportSmartClip(30)">✂️ 回溯30秒存相册</button>
     <button class="act-btn" id="dlFullSegBtn" style="display:none;" onclick="downloadCurrentVideo()">⬇️ 原片</button>
+    <button class="act-btn primary" id="aiOverlayToggleBtn" onclick="toggleAiOverlay()" style="border-color:rgba(16,185,129,0.65);color:#6ee7b7;">🎯 AI追踪框: 开</button>
     <button class="act-btn" id="syncLiveBtn" onclick="syncToLiveEdge()">⚡ 追平最新直播秒</button>
+  </div>
+  <!-- v60 AI Smart Events Panel (YOLOv8n Person/Pet + Silero VAD v5 + SenseVoice Chinese ASR) -->
+  <div class="ai-panel" id="panelAi" style="display:none;">
+    <div class="ai-engine-bar">
+      <span id="aiEngineStatusTxt">🧠 本地离线 AI 引擎：YOLOv8n 人形视觉 + Silero v5 人声 + SenseVoice 中文转写</span>
+      <button class="ai-f-chip" onclick="loadAiEvents(true)" style="padding:3px 9px;">🔄 刷新</button>
+    </div>
+    <div class="ai-toolbar">
+      <select class="ai-date-sel" id="aiDateSelect" onchange="loadAiEvents(true)"></select>
+      <input class="ai-search-inp" id="aiSearchInput" type="search" placeholder="🔍 搜索说话内容或时间（如：快递、回家）..." oninput="debouncedAiSearch()">
+    </div>
+    <div class="ai-filter-row">
+      <button class="ai-f-chip active" id="aiFiltAll" onclick="setAiEventFilter('all')">全部 (0)</button>
+      <button class="ai-f-chip" id="aiFiltPerson" onclick="setAiEventFilter('person')">🚶 人员活动 (0)</button>
+      <button class="ai-f-chip" id="aiFiltSpeech" onclick="setAiEventFilter('speech')">🗣️ 清晰人声 (0)</button>
+      <button class="ai-f-chip" id="aiFiltPet" onclick="setAiEventFilter('pet')">🐾 宠物 (0)</button>
+    </div>
+    <div class="ai-events-list" id="aiEventsList">
+      <div style="text-align:center;color:#94a3b8;padding:24px 8px;font-size:13px;">正在加载本地 AI 识别事件流...</div>
+    </div>
   </div>
 
 
@@ -1066,7 +1298,21 @@ function isRemoteTunnelLink() {
   );
 }
 
+function isDomesticCpolarLink() {
+  return Boolean(
+    window.location.hostname.includes('.cpolar.') ||
+    (API_BASE && API_BASE.includes('.cpolar.'))
+  );
+}
+
 function isEffectiveFastStream() {
+  if (isDualMode && isRemoteTunnelLink()) {
+    return tunnelForceMode ? (tunnelForceMode === 'fast') : true;
+  }
+  if (isDomesticCpolarLink()) {
+    // v60: Domestic cpolar measured 0.8s-1.5s per 3s 2K original segment -> default CRISP 2K ORIGINAL!
+    return tunnelForceMode ? (tunnelForceMode === 'fast') : false;
+  }
   if (isRemoteTunnelLink()) {
     return tunnelForceMode ? (tunnelForceMode === 'fast') : true;
   }
@@ -1412,8 +1658,11 @@ function tryPlayVideo(vid) {
 
 function updatePanelsVisibility() {
   const isDoorbell = (currentCam === '大门_小米智能门铃4Pro');
-  const showCloud = (currentTab === 'cloud') || isDoorbell;
-  document.getElementById('panelRecent').style.display = showCloud ? 'none' : 'block';
+  const showAi = (currentTab === 'ai') && !isDoorbell;
+  const showCloud = ((currentTab === 'cloud') || isDoorbell) && !showAi;
+  const pAi = document.getElementById('panelAi');
+  if (pAi) pAi.style.display = showAi ? 'block' : 'none';
+  document.getElementById('panelRecent').style.display = (showCloud || showAi) ? 'none' : 'block';
   document.getElementById('panelCloud').style.display = showCloud ? 'block' : 'none';
   const inPlayback = (currentTab !== 'live') || isDoorbell;
   const nb = document.getElementById('nudgeBar');
@@ -1452,8 +1701,15 @@ function updatePanelsVisibility() {
 function switchTab(tab) {
   currentTab = tab;
   document.getElementById('tabLive').classList.toggle('active', tab === 'live');
+  const tAi = document.getElementById('tabAi');
+  if (tAi) tAi.classList.toggle('active', tab === 'ai');
   document.getElementById('tabRecent').classList.toggle('active', tab === 'recent');
   document.getElementById('tabCloud').classList.toggle('active', tab === 'cloud');
+  if (tab === 'ai') {
+    updatePanelsVisibility();
+    loadAiEvents(true);
+    return;
+  }
   if (typeof updateDualSyncButtonsUI === 'function') updateDualSyncButtonsUI();
   updatePanelsVisibility();
 
@@ -1662,7 +1918,12 @@ function selectCam(camName, idx) {
     return;
   }
 
-  if (currentTab === 'cloud') {
+  if (currentTab === 'ai') {
+    destroyAllHls();
+    startLiveMode();
+    loadAiEvents(true);
+    setTimeout(pollAiLiveState, 300);
+  } else if (currentTab === 'cloud') {
     destroyAllHls();
     loadCloudArchive(currentCam, document.getElementById('cloudDateSelect').value || '', true);
   } else if (currentTab === 'live') {
@@ -3579,6 +3840,257 @@ document.addEventListener('visibilitychange', () => {
 window.addEventListener('online', () => discoverApiBase(true));
 window.addEventListener('pageshow', () => discoverApiBase(false));
 setInterval(fetchState, IS_CLOUD_SHELL ? 12000 : 5000);
+
+// === v60 AI Vision Tracking Overlay + Real-Time SenseVoice Subtitles + AI Smart Events Feed ===
+let aiOverlayEnabled = localStorage.getItem('nvr_ai_overlay_v60') !== '0';
+let aiEventFilter = 'all';
+let aiSearchTimer = null;
+let aiEventsCache = [];
+let aiLiveLatest = {};
+
+function updateAiOverlayBtnUI() {
+  const b = document.getElementById('aiOverlayToggleBtn');
+  if (b) {
+    b.textContent = aiOverlayEnabled ? '🎯 AI追踪框: 开' : '🎯 AI追踪框: 关';
+    b.classList.toggle('primary', aiOverlayEnabled);
+  }
+}
+function toggleAiOverlay() {
+  aiOverlayEnabled = !aiOverlayEnabled;
+  localStorage.setItem('nvr_ai_overlay_v60', aiOverlayEnabled ? '1' : '0');
+  updateAiOverlayBtnUI();
+  if (!aiOverlayEnabled) clearAiBoxCanvas();
+}
+function clearAiBoxCanvas() {
+  const cvs = document.getElementById('aiBoxCanvas');
+  if (cvs) {
+    const ctx = cvs.getContext('2d');
+    if (ctx) ctx.clearRect(0, 0, cvs.width, cvs.height);
+  }
+  const chip = document.getElementById('aiLiveStatusChip');
+  if (chip) chip.style.display = 'none';
+}
+
+function drawAiBoxesOverlay(camState) {
+  const cvs = document.getElementById('aiBoxCanvas');
+  const chip = document.getElementById('aiLiveStatusChip');
+  const sub = document.getElementById('aiSubtitlePill');
+  if (!cvs) return;
+  if (!isLiveMode || isDualMode || currentCam === '大门_小米智能门铃4Pro' || !camState) {
+    clearAiBoxCanvas();
+    if (sub) sub.style.display = 'none';
+    return;
+  }
+  const rect = cvs.getBoundingClientRect();
+  const cw = Math.max(1, Math.round(rect.width));
+  const ch = Math.max(1, Math.round(rect.height));
+  if (cvs.width !== cw || cvs.height !== ch) {
+    cvs.width = cw;
+    cvs.height = ch;
+  }
+  const ctx = cvs.getContext('2d');
+  ctx.clearRect(0, 0, cw, ch);
+
+  const boxes = camState.boxes || [];
+  const pCnt = Number(camState.person_count || 0);
+  const petCnt = Number(camState.pet_count || 0);
+  if (chip) {
+    if (pCnt > 0 || petCnt > 0) {
+      const parts = [];
+      if (pCnt > 0) parts.push(camState.person_moving ? `🚶 ${pCnt}人活动` : `🧍 ${pCnt}人在场`);
+      if (petCnt > 0) parts.push(`🐾 ${petCnt}宠物`);
+      chip.textContent = parts.join(' · ');
+      chip.style.display = 'inline-flex';
+    } else {
+      chip.style.display = 'none';
+    }
+  }
+
+  // Real-time Chinese speech subtitle pill (SenseVoice offline ASR)
+  if (sub) {
+    const spTxt = (camState.latest_speech_text || '').trim();
+    if (spTxt) {
+      sub.textContent = '🗣️ 「' + spTxt + '」';
+      sub.style.display = 'block';
+    } else {
+      sub.style.display = 'none';
+    }
+  }
+
+  if (!aiOverlayEnabled || !boxes.length) return;
+
+  // Compute exact letterboxed video display rect inside videoStage (16:9 contain)
+  const vidAspect = (activeVid && activeVid.videoWidth > 0 && activeVid.videoHeight > 0)
+    ? (activeVid.videoWidth / activeVid.videoHeight)
+    : (16 / 9);
+  const boxAspect = cw / ch;
+  let vx = 0, vy = 0, vw = cw, vh = ch;
+  if (boxAspect > vidAspect) {
+    vw = ch * vidAspect;
+    vx = (cw - vw) * 0.5;
+  } else {
+    vh = cw / vidAspect;
+    vy = (ch - vh) * 0.5;
+  }
+
+  boxes.forEach(b => {
+    const x1 = vx + b.x1 * vw;
+    const y1 = vy + b.y1 * vh;
+    const bw = Math.max(8, (b.x2 - b.x1) * vw);
+    const bh = Math.max(8, (b.y2 - b.y1) * vh);
+    const isPerson = (b.kind === 'person');
+    const col = isPerson ? (b.moving ? '#34d399' : '#38bdf8') : '#c084fc';
+    ctx.strokeStyle = col;
+    ctx.lineWidth = 2.2;
+    ctx.strokeRect(x1, y1, bw, bh);
+
+    // Corner ticks for crisp high-tech HUD aesthetic
+    const cl = Math.min(14, bw * 0.25, bh * 0.25);
+    ctx.lineWidth = 3.5;
+    ctx.beginPath();
+    ctx.moveTo(x1, y1 + cl); ctx.lineTo(x1, y1); ctx.lineTo(x1 + cl, y1);
+    ctx.moveTo(x1 + bw - cl, y1); ctx.lineTo(x1 + bw, y1); ctx.lineTo(x1 + bw, y1 + cl);
+    ctx.moveTo(x1, y1 + bh - cl); ctx.lineTo(x1, y1 + bh); ctx.lineTo(x1 + cl, y1 + bh);
+    ctx.moveTo(x1 + bw - cl, y1 + bh); ctx.lineTo(x1 + bw, y1 + bh); ctx.lineTo(x1 + bw, y1 + bh - cl);
+    ctx.stroke();
+
+    const lbl = `${isPerson ? (b.moving ? '🚶人' : '🧍人') : '🐾' + (b.label || '宠')} ${Math.round((b.conf || 0) * 100)}%`;
+    ctx.font = 'bold 11.5px -apple-system, BlinkMacSystemFont, sans-serif';
+    const tw = ctx.measureText(lbl).width + 10;
+    const ly = Math.max(18, y1);
+    ctx.fillStyle = col;
+    ctx.fillRect(x1, ly - 18, tw, 18);
+    ctx.fillStyle = '#020617';
+    ctx.fillText(lbl, x1 + 5, ly - 5);
+  });
+}
+
+async function pollAiLiveState() {
+  if (document.hidden) return;
+  if (IS_CLOUD_SHELL && !API_BASE) return;
+  if (!isLiveMode || currentCam === '大门_小米智能门铃4Pro') {
+    clearAiBoxCanvas();
+    return;
+  }
+  try {
+    const r = await fetchWithTimeout(`${API_BASE}/api/ai_live?cam=${encodeURIComponent(currentCam)}&t=${Date.now()}`, 3000);
+    if (!r.ok) return;
+    const data = await r.json();
+    aiLiveLatest = data || {};
+    drawAiBoxesOverlay(aiLiveLatest);
+  } catch (e) {}
+}
+
+function setAiEventFilter(f) {
+  aiEventFilter = f;
+  ['All', 'Person', 'Speech', 'Pet'].forEach(k => {
+    const el = document.getElementById('aiFilt' + k);
+    if (el) el.classList.toggle('active', k.toLowerCase() === f);
+  });
+  loadAiEvents(false);
+}
+
+function debouncedAiSearch() {
+  if (aiSearchTimer) clearTimeout(aiSearchTimer);
+  aiSearchTimer = setTimeout(() => loadAiEvents(false), 260);
+}
+
+async function loadAiEvents(refreshDates) {
+  const listEl = document.getElementById('aiEventsList');
+  if (!listEl) return;
+  if (IS_CLOUD_SHELL && !API_BASE) return;
+  const dateSel = document.getElementById('aiDateSelect');
+  const qInp = document.getElementById('aiSearchInput');
+  const selDate = (dateSel && dateSel.value) ? dateSel.value : '';
+  const kw = qInp ? qInp.value.trim() : '';
+  try {
+    const url = `${API_BASE}/api/ai_events?cam=${encodeURIComponent(currentCam)}&date=${encodeURIComponent(selDate)}&type=${encodeURIComponent(aiEventFilter)}&q=${encodeURIComponent(kw)}&t=${Date.now()}`;
+    const r = await fetchWithTimeout(url, 5000);
+    if (!r.ok) return;
+    const d = await r.json();
+    const eng = d.engines || {};
+    const engEl = document.getElementById('aiEngineStatusTxt');
+    if (engEl) {
+      engEl.textContent = `🧠 本地AI：${eng.yolo_ready ? '✅YOLOv8n人形' : '⏳视觉'} · ${eng.silero_vad_ready ? '✅Silero v5人声' : '⏳声纹'} · ${eng.sensevoice_asr_ready ? '✅SenseVoice中文转写' : '⏳转写加载中'}`;
+    }
+    if (dateSel && (refreshDates || !dateSel.options.length)) {
+      const dates = d.dates && d.dates.length ? d.dates : [d.date];
+      const curV = d.date || dates[0];
+      dateSel.innerHTML = dates.map(dt => `<option value="${dt}" ${dt === curV ? 'selected' : ''}>📅 ${dt}</option>`).join('');
+    }
+    const c = d.counts || {};
+    const setTxt = (id, t) => { const e = document.getElementById(id); if (e) e.textContent = t; };
+    setTxt('aiFiltAll', `全部 (${c.all || 0})`);
+    setTxt('aiFiltPerson', `🚶 人员活动 (${c.person || 0})`);
+    setTxt('aiFiltSpeech', `🗣️ 清晰人声 (${c.speech || 0})`);
+    setTxt('aiFiltPet', `🐾 宠物 (${c.pet || 0})`);
+
+    aiEventsCache = d.events || [];
+    if (!aiEventsCache.length) {
+      listEl.innerHTML = `<div style="text-align:center;color:#94a3b8;padding:28px 10px;font-size:13px;">当前筛选条件下暂无 AI 事件记录（有人出现或说话时将自动实时生成高清抓拍与中文摘要）</div>`;
+      return;
+    }
+    listEl.innerHTML = aiEventsCache.map((ev, idx) => {
+      const thumbUrl = ev.thumb ? `${API_BASE}/api/ai_thumb?cam=${encodeURIComponent(ev.cam || currentCam)}&path=${encodeURIComponent(ev.thumb)}` : `${API_BASE}/api/poster?cam=${encodeURIComponent(ev.cam || currentCam)}`;
+      const quoteHtml = ev.text ? `<div class="ai-ev-quote">「${String(ev.text).replace(/</g, '&lt;')}」</div>` : '';
+      return `
+        <div class="ai-ev-card type-${ev.type || 'person'}" onclick="jumpToAiEvent(${idx})">
+          <img class="ai-ev-thumb" src="${thumbUrl}" loading="lazy" alt="">
+          <div class="ai-ev-body">
+            <div class="ai-ev-top">
+              <div class="ai-ev-title">${String(ev.title || '').replace(/</g, '&lt;')}</div>
+              <div class="ai-ev-time">${ev.hms || ''}</div>
+            </div>
+            ${quoteHtml}
+            <div class="ai-ev-meta">
+              <span>${String(ev.detail || '').replace(/</g, '&lt;')}</span>
+              <span style="color:#38bdf8;font-weight:700;">▶ 秒跳回放</span>
+            </div>
+          </div>
+        </div>`;
+    }).join('');
+  } catch (e) {
+    listEl.innerHTML = `<div style="text-align:center;color:#f87171;padding:20px;font-size:12.5px;">加载 AI 事件失败，请点右上角刷新重试</div>`;
+  }
+}
+
+async function jumpToAiEvent(idx) {
+  const ev = aiEventsCache[idx];
+  if (!ev) return;
+  soundUnlocked = true;
+  const ub = document.getElementById('unmuteBtn');
+  if (ub) ub.style.display = 'none';
+  const todayStr = (stateData && stateData.now) ? stateData.now.slice(0, 10) : '';
+  const segs = getCamSegs();
+  // Check if event falls in the active 2-hour local NVMe segments for 0.2s instant seek!
+  if (ev.date === todayStr && segs && segs.length && ev.hms) {
+    const parts = ev.hms.split(':').map(Number);
+    const evSec = parts[0] * 3600 + parts[1] * 60 + (parts[2] || 0);
+    const hitIdx = segs.findIndex(s => evSec >= s.start_sec && evSec <= s.end_sec + 5);
+    if (hitIdx >= 0) {
+      const inOff = Math.max(0, evSec - segs[hitIdx].start_sec - 3);
+      switchTab('recent');
+      playSegmentAt(hitIdx, inOff);
+      showLoadingToast(`⚡ AI事件秒跳至 ${ev.hms}（本地超清）`, 1800);
+      return;
+    }
+  }
+  // Otherwise jump straight into the 20TB Cloud Archive 2-hour block at exact offset!
+  switchTab('cloud');
+  await loadCloudArchive(ev.cam || currentCam, ev.date || '', true);
+  const files = (cloudData && cloudData.files) || [];
+  const tf = files.find(f => f.name === ev.block_name) || files[files.length - 1];
+  if (tf) {
+    playCloudFile(tf, Math.max(0, (ev.offset_sec || 0) - 3));
+    showLoadingToast(`☁️ AI事件秒跳至 ${ev.date} ${ev.hms}`, 2000);
+  }
+}
+
+updateAiOverlayBtnUI();
+setInterval(pollAiLiveState, 1600);
+setTimeout(pollAiLiveState, 1200);
+window.addEventListener('resize', () => { if (aiLiveLatest && aiLiveLatest.boxes) drawAiBoxesOverlay(aiLiveLatest); });
+
 
 // === v37 Proportional Ultra-Low-Latency Live Servo (~2.2s Target · Eliminates 22s Drift Cap!) ===
 function getLiveEdgeSec(v) {
