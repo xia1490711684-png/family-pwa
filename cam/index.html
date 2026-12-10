@@ -1211,7 +1211,7 @@
   </div>
 
   <div class="ios-tip">
-    🚀 <b>全屋双摄 2K 极速引擎 v64 超低延迟锁时版 · 消除22秒累积漂移 · 墙钟帧率自适应对齐与1.04x无感追帧</b>：双硬件解码器后台常驻预热（客厅⇄餐厅 <b>0.03秒</b> 零黑屏瞬切，支持画面左右轻滑切换） · 1.06x 无感追帧准实时 · 20TB 云盘全量免费回放（无 9 秒限制）！
+    🚀 <b>全屋双摄 2K 极速引擎 v65 超低延迟锁时版 · 消除22秒累积漂移 · 墙钟帧率自适应对齐与1.04x无感追帧</b>：双硬件解码器后台常驻预热（客厅⇄餐厅 <b>0.03秒</b> 零黑屏瞬切，支持画面左右轻滑切换） · 1.06x 无感追帧准实时 · 20TB 云盘全量免费回放（无 9 秒限制）！
   </div>
 
 <script>
@@ -1231,8 +1231,8 @@ if ('serviceWorker' in navigator) {
 const CAMS_2K = ['客厅_小米摄像机2K', '餐厅_小米摄像机2K'];
 const IS_CLOUD_SHELL = window.location.hostname.endsWith('github.io');
 const IS_MOBILE = /iPhone|iPad|iPod|Android/i.test(navigator.userAgent);
-const EMBEDDED_TUNNEL = 'https://2140f1c6.r64.cpolar.top';
-const EMBEDDED_IPV6 = 'http://[240e:363:3d24:e500:386d:383:c98c:18cc]:47822';
+const EMBEDDED_TUNNEL = '';
+const EMBEDDED_IPV6 = '';
 const NTFY_TOPIC = 'xia_mihome_2k_nvr_dd39c79a';
 const _cachedApiBase = localStorage.getItem('nvr_api_base') || '';
 const _embTunnel = (EMBEDDED_TUNNEL && !EMBEDDED_TUNNEL.startsWith('__')) ? EMBEDDED_TUNNEL : '';
@@ -2405,12 +2405,18 @@ function syncDualCompanionRecent(targetWallSec) {
   vB.playsInline = true;
   vB.muted = !(soundUnlocked && dualAudioIdx === 1);
   if (curAttr === matchSeg.url) {
-    // CRITICAL v64 FIX: never abort in-flight load OR cancel an active keyframe seek over cpolar!
+    // CRITICAL v65 FIX: never cancel active seek; rate-trim small drift (0.5s..2.6s) smoothly, only seek if >2.6s!
     if (vB.readyState < 2 || vB.seeking) return;
-    try {
-      if (Math.abs((vB.currentTime || 0) - subOff) > 1.25) vB.currentTime = subOff;
-    } catch (e) {}
-    vB.playbackRate = (activeVid && activeVid.playbackRate) || playbackRateVal || 1.0;
+    const baseRate = (activeVid && activeVid.playbackRate) || playbackRateVal || 1.0;
+    const rDiff = subOff - (vB.currentTime || 0); // >0 means vB is behind
+    if (Math.abs(rDiff) > 2.6) {
+      try { vB.currentTime = subOff; } catch (e) {}
+      vB.playbackRate = baseRate;
+    } else if (Math.abs(rDiff) > 0.45) {
+      vB.playbackRate = rDiff > 0 ? Math.min(1.22, baseRate * 1.14) : Math.max(0.82, baseRate * 0.88);
+    } else {
+      vB.playbackRate = baseRate;
+    }
     if (!activeVid || !activeVid.paused) safePlayCompanion(vB);
   } else {
     vB.setAttribute('data-dual-seg', matchSeg.url);
@@ -2421,12 +2427,15 @@ function syncDualCompanionRecent(targetWallSec) {
     vB.oncanplay = null;
     vB.removeAttribute('src');
     try { vB.load(); } catch (e) {}
+    let _didInitSeek = false;
     const kickRecent = () => {
       if (!isDualMode || isLiveMode || currentTab !== 'recent') return;
-      if (subOff > 0 && Math.abs((vB.currentTime || 0) - subOff) > 1.2 && vB.readyState >= 1) {
+      if (!_didInitSeek && subOff > 2.6 && Math.abs((vB.currentTime || 0) - subOff) > 1.5 && vB.readyState >= 1) {
+        _didInitSeek = true;
         try { vB.currentTime = subOff; } catch (e) {}
       }
-      vB.playbackRate = (activeVid && activeVid.playbackRate) || playbackRateVal || 1.0;
+      const baseRate = (activeVid && activeVid.playbackRate) || playbackRateVal || 1.0;
+      vB.playbackRate = (subOff > 0.6 && subOff <= 2.6 && (vB.currentTime || 0) < subOff) ? Math.min(1.25, baseRate * 1.15) : baseRate;
       if (!activeVid || !activeVid.paused) safePlayCompanion(vB);
     };
     vB.onloadedmetadata = kickRecent;
@@ -2546,64 +2555,79 @@ function getLiveBufferAhead(vid) {
   return 0;
 }
 
-// Periodic 800ms Drift-Guard for BOTH Live Dual Wall-Clock Lock (<0.3s) & Historical Dual Playback
+// Meet-in-the-Middle Live Dual Wall-Clock Lock (<0.3s)
 let _lastLiveDualSnapTs = 0;
+function syncLiveDualWallClock() {
+  if (!isDualMode || !isLiveMode || _dualFocusSingleIdx >= 0) return;
+  try {
+    const vA = document.getElementById('videoA');
+    const vB = document.getElementById('videoB');
+    if (!vA || !vB || vA.readyState < 2 || vB.readyState < 2 || vA.paused || vB.paused || vA.seeking || vB.seeking) return;
+    const wallA = getLiveVideoWallMs(vA, activeHls);
+    const wallB = getLiveVideoWallMs(vB, standbyHls);
+    if (wallA === null || wallB === null) return;
+    const diffSec = (wallA - wallB) / 1000; // >0 means Living Room A is ahead of Dining Room B
+    const absDiff = Math.abs(diffSec);
+    if (absDiff <= 0.25) {
+      if (vA.playbackRate !== 1.0) vA.playbackRate = 1.0;
+      if (vB.playbackRate !== 1.0) vB.playbackRate = 1.0;
+      return;
+    }
+    if (absDiff <= 1.05) {
+      if (diffSec > 0) {
+        vA.playbackRate = 0.90;
+        vB.playbackRate = (getLiveBufferAhead(vB) >= 1.1) ? 1.10 : 1.0;
+      } else {
+        vB.playbackRate = 0.90;
+        vA.playbackRate = (getLiveBufferAhead(vA) >= 1.1) ? 1.10 : 1.0;
+      }
+      return;
+    }
+    // Large offset (>1.05s): meet-in-the-middle partial or full snap!
+    const nowTs = Date.now();
+    const aheadV = diffSec > 0 ? vA : vB;
+    const behindV = diffSec > 0 ? vB : vA;
+    if (nowTs - _lastLiveDualSnapTs >= 1500) {
+      let rem = absDiff;
+      let snapped = false;
+      if (aheadV.seekable && aheadV.seekable.length > 0) {
+        const sStart = aheadV.seekable.start(0);
+        const availBack = Math.max(0, aheadV.currentTime - (sStart + 0.35));
+        const takeBack = Math.min(rem, availBack);
+        if (takeBack >= 0.55) {
+          aheadV.currentTime = aheadV.currentTime - takeBack;
+          rem -= takeBack;
+          snapped = true;
+        }
+      }
+      if (rem >= 0.55 && behindV.seekable && behindV.seekable.length > 0) {
+        const sEnd = behindV.seekable.end(behindV.seekable.length - 1);
+        const availFwd = Math.max(0, (sEnd - 0.85) - behindV.currentTime);
+        const takeFwd = Math.min(rem, availFwd);
+        if (takeFwd >= 0.55) {
+          behindV.currentTime = behindV.currentTime + takeFwd;
+          rem -= takeFwd;
+          snapped = true;
+        }
+      }
+      if (snapped) {
+        _lastLiveDualSnapTs = nowTs;
+        vA.playbackRate = 1.0;
+        vB.playbackRate = 1.0;
+        return;
+      }
+    }
+    // Strong rate convergence if seek bounds are still building up
+    aheadV.playbackRate = 0.80;
+    behindV.playbackRate = (getLiveBufferAhead(behindV) >= 1.1) ? 1.18 : 1.0;
+  } catch (e) {}
+}
+
 setInterval(() => {
   if (!isDualMode || !activeVid || !standbyVid) return;
   try {
     if (isLiveMode) {
-      if (_dualFocusSingleIdx >= 0) return;
-      const vA = document.getElementById('videoA');
-      const vB = document.getElementById('videoB');
-      if (!vA || !vB || vA.readyState < 2 || vB.readyState < 2 || vA.paused || vB.paused) return;
-      const wallA = getLiveVideoWallMs(vA, activeHls);
-      const wallB = getLiveVideoWallMs(vB, standbyHls);
-      if (wallA === null || wallB === null) return;
-      const diffSec = (wallA - wallB) / 1000; // >0 means Living Room A is ahead of Dining Room B
-      const absDiff = Math.abs(diffSec);
-      if (absDiff <= 0.25) {
-        if (vA.playbackRate !== 1.0) vA.playbackRate = 1.0;
-        if (vB.playbackRate !== 1.0) vB.playbackRate = 1.0;
-      } else if (absDiff <= 1.05) {
-        // Silky-smooth micro-rate convergence (zero stutter, closes within 3-4s)
-        if (diffSec > 0) {
-          vA.playbackRate = 0.90;
-          vB.playbackRate = (getLiveBufferAhead(vB) >= 1.2) ? 1.10 : 1.0;
-        } else {
-          vB.playbackRate = 0.90;
-          vA.playbackRate = (getLiveBufferAhead(vA) >= 1.2) ? 1.10 : 1.0;
-        }
-      } else {
-        // Instant wall-clock snap (>1.05s): align ahead stream back or behind stream forward
-        const nowTs = Date.now();
-        if (nowTs - _lastLiveDualSnapTs < 1800) return;
-        vA.playbackRate = 1.0;
-        vB.playbackRate = 1.0;
-        const aheadV = diffSec > 0 ? vA : vB;
-        const behindV = diffSec > 0 ? vB : vA;
-        const shift = absDiff;
-        if (aheadV.seekable && aheadV.seekable.length > 0) {
-          const sStart = aheadV.seekable.start(0);
-          const targetT = aheadV.currentTime - shift;
-          if (targetT >= sStart + 0.35) {
-            _lastLiveDualSnapTs = nowTs;
-            aheadV.currentTime = targetT;
-            return;
-          }
-        }
-        if (behindV.seekable && behindV.seekable.length > 0) {
-          const sEnd = behindV.seekable.end(behindV.seekable.length - 1);
-          const targetT = Math.min(sEnd - 0.9, behindV.currentTime + shift);
-          if (targetT > behindV.currentTime + 0.35) {
-            _lastLiveDualSnapTs = nowTs;
-            behindV.currentTime = targetT;
-            return;
-          }
-        }
-        // Fallback if seekable bounds tight: strong rate trim
-        if (diffSec > 0) vA.playbackRate = 0.85;
-        else vB.playbackRate = 0.85;
-      }
+      syncLiveDualWallClock();
       return;
     }
 
@@ -5338,6 +5362,7 @@ document.addEventListener('fullscreenchange', () => {
   v.addEventListener('playing', () => {
     clearTimeout(v._waitToastTid);
     if (v === activeVid) hideLoadingToast();
+    if (isDualMode && isLiveMode) setTimeout(syncLiveDualWallClock, 150);
   });
   v.addEventListener('canplay', () => {
     clearTimeout(v._waitToastTid);
