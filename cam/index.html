@@ -2519,7 +2519,8 @@ function getLiveBufferAhead(vid) {
   return 0;
 }
 
-// Periodic 1s Drift-Guard for BOTH Live Dual Wall-Clock Lock (<0.3s) & Historical Dual Playback
+// Periodic 800ms Drift-Guard for BOTH Live Dual Wall-Clock Lock (<0.3s) & Historical Dual Playback
+let _lastLiveDualSnapTs = 0;
 setInterval(() => {
   if (!isDualMode || !activeVid || !standbyVid) return;
   try {
@@ -2533,20 +2534,22 @@ setInterval(() => {
       if (wallA === null || wallB === null) return;
       const diffSec = (wallA - wallB) / 1000; // >0 means Living Room A is ahead of Dining Room B
       const absDiff = Math.abs(diffSec);
-      if (absDiff <= 0.30) {
+      if (absDiff <= 0.25) {
         if (vA.playbackRate !== 1.0) vA.playbackRate = 1.0;
         if (vB.playbackRate !== 1.0) vB.playbackRate = 1.0;
-      } else if (absDiff <= 2.8) {
-        // Silky-smooth micro-rate convergence (zero stutter, zero rebuffer)
+      } else if (absDiff <= 1.05) {
+        // Silky-smooth micro-rate convergence (zero stutter, closes within 3-4s)
         if (diffSec > 0) {
-          vA.playbackRate = 0.94;
-          vB.playbackRate = (getLiveBufferAhead(vB) >= 1.6) ? 1.06 : 1.0;
+          vA.playbackRate = 0.90;
+          vB.playbackRate = (getLiveBufferAhead(vB) >= 1.2) ? 1.10 : 1.0;
         } else {
-          vB.playbackRate = 0.94;
-          vA.playbackRate = (getLiveBufferAhead(vA) >= 1.6) ? 1.06 : 1.0;
+          vB.playbackRate = 0.90;
+          vA.playbackRate = (getLiveBufferAhead(vA) >= 1.2) ? 1.10 : 1.0;
         }
       } else {
-        // Large offset (>2.8s): snap ahead stream back cleanly inside its seekable window
+        // Instant wall-clock snap (>1.05s): align ahead stream back or behind stream forward
+        const nowTs = Date.now();
+        if (nowTs - _lastLiveDualSnapTs < 1800) return;
         vA.playbackRate = 1.0;
         vB.playbackRate = 1.0;
         const aheadV = diffSec > 0 ? vA : vB;
@@ -2555,18 +2558,24 @@ setInterval(() => {
         if (aheadV.seekable && aheadV.seekable.length > 0) {
           const sStart = aheadV.seekable.start(0);
           const targetT = aheadV.currentTime - shift;
-          if (targetT >= sStart + 0.4) {
+          if (targetT >= sStart + 0.35) {
+            _lastLiveDualSnapTs = nowTs;
             aheadV.currentTime = targetT;
             return;
           }
         }
         if (behindV.seekable && behindV.seekable.length > 0) {
           const sEnd = behindV.seekable.end(behindV.seekable.length - 1);
-          const targetT = Math.min(sEnd - 1.2, behindV.currentTime + shift);
-          if (targetT > behindV.currentTime + 0.5) {
+          const targetT = Math.min(sEnd - 0.9, behindV.currentTime + shift);
+          if (targetT > behindV.currentTime + 0.35) {
+            _lastLiveDualSnapTs = nowTs;
             behindV.currentTime = targetT;
+            return;
           }
         }
+        // Fallback if seekable bounds tight: strong rate trim
+        if (diffSec > 0) vA.playbackRate = 0.85;
+        else vB.playbackRate = 0.85;
       }
       return;
     }
@@ -2590,7 +2599,7 @@ setInterval(() => {
       }
     }
   } catch (e) {}
-}, 1000);
+}, 800);
 
 function selectDualLive(isAutoBoot) {
   exitDoorbellSplit();
