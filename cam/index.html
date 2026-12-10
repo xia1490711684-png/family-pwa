@@ -2188,9 +2188,9 @@ function attachHlsToVideo(vid, hlsUrl, isBackgroundPreload, onReadyCb) {
         backBufferLength: 6,
         maxBufferLength: 8,
         maxMaxBufferLength: 12,
-        liveSyncDuration: isEffectiveFastStream() ? 2.2 : 1.8,
-        liveMaxLatencyDuration: isEffectiveFastStream() ? 4.8 : 4.0,
-        maxLiveSyncPlaybackRate: 1.12
+        liveSyncDuration: isDualMode ? 4.2 : (isEffectiveFastStream() ? 2.2 : 1.8),
+        liveMaxLatencyDuration: isDualMode ? 9.5 : (isEffectiveFastStream() ? 4.8 : 4.0),
+        maxLiveSyncPlaybackRate: isDualMode ? 1.0 : 1.12
       });
       inst.loadSource(hlsUrl);
       inst.attachMedia(vid);
