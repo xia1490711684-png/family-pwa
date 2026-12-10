@@ -1,0 +1,12 @@
+name: "全屋2K监控 · Tailscale满速直连"
+desc: "在 Stash 内原生接入家中 Tailscale，不与 Stash 冲突，自动将家中 2K 监控域名走国内 P2P 满速直连"
+
+proxies:
+  - name: Home2K-Tailscale
+    type: tailscale
+    hostname: iphone-stash
+    auto-route-disabled: false
+
+rules:
+  - DOMAIN-SUFFIX,tail9aab94.ts.net,Home2K-Tailscale
+  - IP-CIDR,100.107.233.7/32,Home2K-Tailscale,no-resolve
