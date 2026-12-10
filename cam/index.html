@@ -145,7 +145,9 @@
   .player-wrap.dual-mode.dual-focus-b #videoB { width: 100% !important; height: 100% !important; }
   .player-wrap.dual-mode.dual-focus-a .dual-badges,
   .player-wrap.dual-mode.dual-focus-b .dual-badges { display: none !important; }
-  .player-wrap.dual-mode:not(.dual-focus-a):not(.dual-focus-b) .live-corner-pill { display: none !important; }
+  .player-wrap.dual-mode:not(.dual-focus-a):not(.dual-focus-b) .live-corner-pill,
+  .player-wrap.dual-mode:not(.dual-focus-a):not(.dual-focus-b) .live-wave-widget { display: none !important; }
+  .player-wrap.fs-active .live-wave-widget { top: 54px !important; left: max(var(--fs-side-pad), 24px) !important; right: auto !important; }
 
   .single-fs-pill {
     position: absolute; bottom: 10px; right: 12px; z-index: 19; pointer-events: auto; cursor: pointer;
