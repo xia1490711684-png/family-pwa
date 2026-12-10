@@ -1182,8 +1182,8 @@ if ('serviceWorker' in navigator) {
 const CAMS_2K = ['客厅_小米摄像机2K', '餐厅_小米摄像机2K'];
 const IS_CLOUD_SHELL = window.location.hostname.endsWith('github.io');
 const IS_MOBILE = /iPhone|iPad|iPod|Android/i.test(navigator.userAgent);
-const EMBEDDED_TUNNEL = 'https://2140f1c6.r64.cpolar.top';
-const EMBEDDED_IPV6 = 'http://[240e:363:3d24:e500:39fa:9d7c:9bf7:a26f]:47822';
+const EMBEDDED_TUNNEL = '';
+const EMBEDDED_IPV6 = '';
 const NTFY_TOPIC = 'xia_mihome_2k_nvr_dd39c79a';
 const _cachedApiBase = localStorage.getItem('nvr_api_base') || '';
 const _embTunnel = (EMBEDDED_TUNNEL && !EMBEDDED_TUNNEL.startsWith('__')) ? EMBEDDED_TUNNEL : '';
@@ -5627,8 +5627,8 @@ function ingestVoiceWaveRadar(radarMap) {
   const bands = Array.isArray(info.bands_8) && info.bands_8.length === 8 ? info.bands_8 : null;
   const prob = info.voice_prob || 0;
   const rms = info.rms_pct || 0;
-  const highDb = Boolean(info.high_db_alert || rms >= 72);
-  const isSp = Boolean(info.is_speech || prob >= 44);
+  const highDb = Boolean(info.high_db_alert);
+  const isSp = Boolean(info.is_speech);
   const isMutedNow = Boolean(!soundUnlocked || (activeVid && activeVid.muted));
 
   if (bands) {
