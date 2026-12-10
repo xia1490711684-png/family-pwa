@@ -1263,6 +1263,19 @@ let hotPreloadTid = null;
 let isDualMode = false;
 let dualAudioIdx = 0;
 let _dualFocusSingleIdx = -1;
+const IS_IOS = /iPhone|iPad|iPod/i.test(navigator.userAgent)
+  || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+const playerWrapEl = document.getElementById('playerWrap');
+const videoStageEl = document.getElementById('videoStage');
+let isSmartFs = false;
+let fsEffectiveDeg = 0;
+let fsRotateDir = (localStorage.getItem('nvr_fs_rot_dir') === '-1') ? -1 : 1;
+let fsFitMode = localStorage.getItem('nvr_fs_fit') || 'contain';
+let fsZoom = 1;
+let fsPanX = 0;
+let fsPanY = 0;
+let hudHideTimer = null;
+let hudScrubbing = false;
 let playbackRateVal = 1.0;
 let lastWatchdogTime = -1;
 let stallCount = 0;
@@ -2468,7 +2481,7 @@ function selectDualLive(isAutoBoot) {
       playCloudFile(cloudData.files[cloudData.files.length - 1], 0);
     }
     switchDualAudio(dualAudioIdx, !!isAutoBoot);
-    if (typeof isSmartFs !== 'undefined') syncHudControls();
+    syncHudControls();
     return;
   }
 
@@ -2485,7 +2498,7 @@ function selectDualLive(isAutoBoot) {
       playSegmentAt(targetIdx, curOff);
     }
     switchDualAudio(dualAudioIdx, !!isAutoBoot);
-    if (typeof isSmartFs !== 'undefined') syncHudControls();
+    syncHudControls();
     return;
   }
 
@@ -2495,14 +2508,14 @@ function selectDualLive(isAutoBoot) {
   badge.textContent = '🏠 全屋双摄 2K';
   badge.style.background = '#ef4444';
   if (currentTab === 'ai') loadAiEvents(false);
-  if (IS_CLOUD_SHELL && !API_BASE) { if (typeof isSmartFs !== 'undefined') syncHudControls(); return; }
+  if (IS_CLOUD_SHELL && !API_BASE) { syncHudControls(); return; }
   applyInstantPoster(vA, '客厅_小米摄像机2K');
   applyInstantPoster(vB, '餐厅_小米摄像机2K');
   const hlsPref = getHlsPrefix();
   activeHls = attachHlsToVideo(vA, `${API_BASE}/${hlsPref}/${encodeURIComponent('客厅_小米摄像机2K')}/live.m3u8`, false);
   standbyHls = attachHlsToVideo(vB, `${API_BASE}/${hlsPref}/${encodeURIComponent('餐厅_小米摄像机2K')}/live.m3u8`, true);
   switchDualAudio(dualAudioIdx, !!isAutoBoot);
-  if (typeof isSmartFs !== 'undefined') syncHudControls();
+  syncHudControls();
 }
 
 async function fetchState() {
@@ -4559,19 +4572,6 @@ setInterval(() => {
 }, 1000);
 
 // === Smart iPhone Landscape Fullscreen, Swipe-to-Switch, Fit/Fill & Pinch-Zoom Engine (v12) ===
-const IS_IOS = /iPhone|iPad|iPod/i.test(navigator.userAgent)
-  || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
-const playerWrapEl = document.getElementById('playerWrap');
-const videoStageEl = document.getElementById('videoStage');
-let isSmartFs = false;
-let fsEffectiveDeg = 0;
-let fsRotateDir = (localStorage.getItem('nvr_fs_rot_dir') === '-1') ? -1 : 1;
-let fsFitMode = localStorage.getItem('nvr_fs_fit') || 'contain';
-let fsZoom = 1;
-let fsPanX = 0;
-let fsPanY = 0;
-let hudHideTimer = null;
-let hudScrubbing = false;
 
 function formatSec(sec) {
   if (!isFinite(sec) || sec < 0) sec = 0;
