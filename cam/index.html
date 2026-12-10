@@ -1211,7 +1211,7 @@
   </div>
 
   <div class="ios-tip">
-    🚀 <b>全屋双摄 2K 极速引擎 v65 超低延迟锁时版 · 消除22秒累积漂移 · 墙钟帧率自适应对齐与1.04x无感追帧</b>：双硬件解码器后台常驻预热（客厅⇄餐厅 <b>0.03秒</b> 零黑屏瞬切，支持画面左右轻滑切换） · 1.06x 无感追帧准实时 · 20TB 云盘全量免费回放（无 9 秒限制）！
+    🚀 <b>全屋双摄 2K 极速引擎 v66 超低延迟锁时版 · 消除22秒累积漂移 · 墙钟帧率自适应对齐与1.04x无感追帧</b>：双硬件解码器后台常驻预热（客厅⇄餐厅 <b>0.03秒</b> 零黑屏瞬切，支持画面左右轻滑切换） · 1.06x 无感追帧准实时 · 20TB 云盘全量免费回放（无 9 秒限制）！
   </div>
 
 <script>
@@ -2191,12 +2191,13 @@ function attachHlsToVideo(vid, hlsUrl, isBackgroundPreload, onReadyCb) {
       const inst = new Hls({
         enableWorker: true,
         lowLatencyMode: false,
-        backBufferLength: 6,
-        maxBufferLength: 8,
-        maxMaxBufferLength: 12,
-        liveSyncDuration: isDualMode ? 4.2 : (isEffectiveFastStream() ? 2.2 : 1.8),
-        liveMaxLatencyDuration: isDualMode ? 9.5 : (isEffectiveFastStream() ? 4.8 : 4.0),
-        maxLiveSyncPlaybackRate: isDualMode ? 1.0 : 1.12
+        backBufferLength: 12,
+        maxBufferLength: 16,
+        maxMaxBufferLength: 24,
+        liveSyncDurationCount: isDualMode ? 2 : 2,
+        liveMaxLatencyDurationCount: 6,
+        maxLiveSyncPlaybackRate: isDualMode ? 1.0 : 1.06,
+        maxBufferHole: 0.8
       });
       inst.loadSource(hlsUrl);
       inst.attachMedia(vid);
@@ -2555,71 +2556,34 @@ function getLiveBufferAhead(vid) {
   return 0;
 }
 
-// Meet-in-the-Middle Live Dual Wall-Clock Lock (<0.3s)
-let _lastLiveDualSnapTs = 0;
+// v66 Zero-Blackout Live Dual Sync: PURE playbackRate micro-lock (NEVER hard-seeks live HLS!)
 function syncLiveDualWallClock() {
   if (!isDualMode || !isLiveMode || _dualFocusSingleIdx >= 0) return;
   try {
     const vA = document.getElementById('videoA');
     const vB = document.getElementById('videoB');
-    if (!vA || !vB || vA.readyState < 2 || vB.readyState < 2 || vA.paused || vB.paused || vA.seeking || vB.seeking) return;
+    if (!vA || !vB || vA.readyState < 3 || vB.readyState < 3 || vA.paused || vB.paused || vA.seeking || vB.seeking) return;
     const wallA = getLiveVideoWallMs(vA, activeHls);
     const wallB = getLiveVideoWallMs(vB, standbyHls);
     if (wallA === null || wallB === null) return;
     const diffSec = (wallA - wallB) / 1000; // >0 means Living Room A is ahead of Dining Room B
     const absDiff = Math.abs(diffSec);
-    if (absDiff <= 0.25) {
+    if (absDiff <= 0.35 || absDiff > 12.0) {
       if (vA.playbackRate !== 1.0) vA.playbackRate = 1.0;
       if (vB.playbackRate !== 1.0) vB.playbackRate = 1.0;
       return;
     }
-    if (absDiff <= 1.05) {
-      if (diffSec > 0) {
-        vA.playbackRate = 0.90;
-        vB.playbackRate = (getLiveBufferAhead(vB) >= 1.1) ? 1.10 : 1.0;
-      } else {
-        vB.playbackRate = 0.90;
-        vA.playbackRate = (getLiveBufferAhead(vA) >= 1.1) ? 1.10 : 1.0;
-      }
-      return;
-    }
-    // Large offset (>1.05s): meet-in-the-middle partial or full snap!
-    const nowTs = Date.now();
     const aheadV = diffSec > 0 ? vA : vB;
     const behindV = diffSec > 0 ? vB : vA;
-    if (nowTs - _lastLiveDualSnapTs >= 1500) {
-      let rem = absDiff;
-      let snapped = false;
-      if (aheadV.seekable && aheadV.seekable.length > 0) {
-        const sStart = aheadV.seekable.start(0);
-        const availBack = Math.max(0, aheadV.currentTime - (sStart + 0.35));
-        const takeBack = Math.min(rem, availBack);
-        if (takeBack >= 0.55) {
-          aheadV.currentTime = aheadV.currentTime - takeBack;
-          rem -= takeBack;
-          snapped = true;
-        }
-      }
-      if (rem >= 0.55 && behindV.seekable && behindV.seekable.length > 0) {
-        const sEnd = behindV.seekable.end(behindV.seekable.length - 1);
-        const availFwd = Math.max(0, (sEnd - 0.85) - behindV.currentTime);
-        const takeFwd = Math.min(rem, availFwd);
-        if (takeFwd >= 0.55) {
-          behindV.currentTime = behindV.currentTime + takeFwd;
-          rem -= takeFwd;
-          snapped = true;
-        }
-      }
-      if (snapped) {
-        _lastLiveDualSnapTs = nowTs;
-        vA.playbackRate = 1.0;
-        vB.playbackRate = 1.0;
-        return;
-      }
-    }
-    // Strong rate convergence if seek bounds are still building up
-    aheadV.playbackRate = 0.80;
-    behindV.playbackRate = (getLiveBufferAhead(behindV) >= 1.1) ? 1.18 : 1.0;
+    // Only speed up behindV if it has >=3.2s of buffered video ahead so it NEVER runs dry!
+    const behindBuf = (behindV.buffered && behindV.buffered.length > 0)
+      ? (behindV.buffered.end(behindV.buffered.length - 1) - behindV.currentTime) : 0;
+    const slowRate = absDiff > 1.5 ? 0.93 : 0.96;
+    const fastRate = absDiff > 1.5 ? 1.07 : 1.04;
+    // Never slow aheadV if it is already >11s behind live edge
+    const aheadLag = getLiveBufferAhead(aheadV);
+    aheadV.playbackRate = (aheadLag < 11.0) ? slowRate : 1.0;
+    behindV.playbackRate = (behindBuf >= 3.2) ? fastRate : 1.0;
   } catch (e) {}
 }
 
@@ -4740,7 +4704,7 @@ setInterval(() => {
   if (!isLiveMode || !activeVid || (IS_CLOUD_SHELL && !API_BASE)) return;
   const ct = activeVid.currentTime || 0;
   try {
-    if (!_isHoldingSpeed && activeVid.playbackRate !== 1.0) {
+    if (!isDualMode && !_isHoldingSpeed && activeVid.playbackRate !== 1.0) {
       activeVid.playbackRate = 1.0;
     }
     if (!activeVid.paused && activeVid.readyState >= 3 && ct > 0.5 && activeVid.buffered && activeVid.buffered.length > 0) {
@@ -4760,9 +4724,9 @@ setInterval(() => {
   } catch (e) {}
 
   const sinceStartMs = Date.now() - lastLiveStartTs;
-  if (sinceStartMs > 18000 && !activeVid.paused && ct > 0.5 && Math.abs(ct - lastWatchdogTime) < 0.01) {
+  if (sinceStartMs > 22000 && !activeVid.paused && activeVid.readyState < 3 && !activeVid.seeking && ct > 0.5 && Math.abs(ct - lastWatchdogTime) < 0.01) {
     stallCount++;
-    if (stallCount >= 10) {
+    if (stallCount >= 18) {
       stallCount = 0;
       destroyAllHls();
       startLiveMode();
