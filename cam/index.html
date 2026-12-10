@@ -1210,7 +1210,7 @@
   </div>
 
   <div class="ios-tip">
-    🚀 <b>全屋双摄 2K 极速引擎 v60 超低延迟锁时版 · 消除22秒累积漂移 · 墙钟帧率自适应对齐与1.04x无感追帧</b>：双硬件解码器后台常驻预热（客厅⇄餐厅 <b>0.03秒</b> 零黑屏瞬切，支持画面左右轻滑切换） · 1.06x 无感追帧准实时 · 20TB 云盘全量免费回放（无 9 秒限制）！
+    🚀 <b>全屋双摄 2K 极速引擎 v61 超低延迟锁时版 · 消除22秒累积漂移 · 墙钟帧率自适应对齐与1.04x无感追帧</b>：双硬件解码器后台常驻预热（客厅⇄餐厅 <b>0.03秒</b> 零黑屏瞬切，支持画面左右轻滑切换） · 1.06x 无感追帧准实时 · 20TB 云盘全量免费回放（无 9 秒限制）！
   </div>
 
 <script>
@@ -1230,8 +1230,8 @@ if ('serviceWorker' in navigator) {
 const CAMS_2K = ['客厅_小米摄像机2K', '餐厅_小米摄像机2K'];
 const IS_CLOUD_SHELL = window.location.hostname.endsWith('github.io');
 const IS_MOBILE = /iPhone|iPad|iPod|Android/i.test(navigator.userAgent);
-const EMBEDDED_TUNNEL = 'https://2140f1c6.r64.cpolar.top';
-const EMBEDDED_IPV6 = 'http://[240e:363:3d24:e500:386d:383:c98c:18cc]:47822';
+const EMBEDDED_TUNNEL = '';
+const EMBEDDED_IPV6 = '';
 const NTFY_TOPIC = 'xia_mihome_2k_nvr_dd39c79a';
 const _cachedApiBase = localStorage.getItem('nvr_api_base') || '';
 const _embTunnel = (EMBEDDED_TUNNEL && !EMBEDDED_TUNNEL.startsWith('__')) ? EMBEDDED_TUNNEL : '';
@@ -1717,11 +1717,11 @@ function updateQualBadge() {
   const effFast = isEffectiveFastStream();
   if (qb) {
     if (!effFast) {
-      qb.textContent = '💎 2K原画直出 (点切超清极速)';
+      qb.textContent = '💎 2K原画';
       qb.style.color = '#38bdf8';
       qb.style.borderColor = '#38bdf8';
     } else {
-      qb.textContent = '⚡ 1080P级超清极速 (点切2K)';
+      qb.textContent = '⚡ 1080P';
       qb.style.color = '#10b981';
       qb.style.borderColor = '#10b981';
     }
@@ -2395,21 +2395,40 @@ function syncDualCompanionRecent(targetWallSec) {
   const subOff = Math.max(0, Math.min((matchSeg.dur || 60) - 0.5, targetWallSec - matchSeg.start_sec));
   const curAttr = vB.getAttribute('data-dual-seg') || '';
   vB.removeAttribute('poster');
-  if (curAttr === matchSeg.url && vB.readyState >= 1) {
+  vB.preload = 'auto';
+  vB.playsInline = true;
+  vB.muted = !(soundUnlocked && dualAudioIdx === 1);
+  if (curAttr === matchSeg.url) {
+    // CRITICAL v61 FIX: if already loading this exact segment over cpolar (readyState < 1), DO NOT abort & reload every 800ms!
+    if (vB.readyState < 1) return;
     try {
-      if (Math.abs((vB.currentTime || 0) - subOff) > 0.45) vB.currentTime = subOff;
+      if (Math.abs((vB.currentTime || 0) - subOff) > 0.55) vB.currentTime = subOff;
     } catch (e) {}
     vB.playbackRate = (activeVid && activeVid.playbackRate) || playbackRateVal || 1.0;
-    if (activeVid && !activeVid.paused) vB.play().catch(() => {});
+    if (!activeVid || !activeVid.paused) safePlayCompanion(vB);
   } else {
     vB.setAttribute('data-dual-seg', matchSeg.url);
-    vB.onloadedmetadata = () => {
-      try { vB.currentTime = subOff; } catch (e) {}
+    vB.removeAttribute('data-cloud-url');
+    try { vB.pause(); } catch (e) {}
+    vB.onloadedmetadata = null;
+    vB.onloadeddata = null;
+    vB.oncanplay = null;
+    vB.removeAttribute('src');
+    try { vB.load(); } catch (e) {}
+    const kickRecent = () => {
+      if (!isDualMode || isLiveMode || currentTab !== 'recent') return;
+      if (subOff > 0 && Math.abs((vB.currentTime || 0) - subOff) > 1.2 && vB.readyState >= 1) {
+        try { vB.currentTime = subOff; } catch (e) {}
+      }
       vB.playbackRate = (activeVid && activeVid.playbackRate) || playbackRateVal || 1.0;
-      if (activeVid && !activeVid.paused) vB.play().catch(() => {});
+      if (!activeVid || !activeVid.paused) safePlayCompanion(vB);
     };
+    vB.onloadedmetadata = kickRecent;
+    vB.onloadeddata = kickRecent;
+    vB.oncanplay = kickRecent;
     vB.src = targetUrl;
     vB.load();
+    safePlayCompanion(vB);
   }
   switchDualAudio(dualAudioIdx, true);
 }
@@ -2424,18 +2443,20 @@ function syncDualCompanionCloud(f, offsetSec) {
   const subOffset = useSlice ? Math.max(0, offsetSec - alignedBase) : offsetSec;
   const companionCam = '餐厅_小米摄像机2K';
   const companionRawUrl = f.url.replace(encodeURIComponent('客厅_小米摄像机2K'), encodeURIComponent(companionCam)).replace('客厅_小米摄像机2K', companionCam);
-  const sliceKey = useSlice ? `dual_${companionCam}_${f.name}#slice_${alignedBase}_${voiceClarityMode}` : `dual_${companionCam}_${f.name}`;
+  const effClarity = (soundUnlocked && voiceClarityMode && voiceClarityMode !== 'raw') ? voiceClarityMode : 'raw';
+  const sliceKey = useSlice ? `dual_${selDate}_${companionCam}_${f.name}#slice_${alignedBase}_${effClarity}` : `dual_${selDate}_${companionCam}_${f.name}`;
   const fullUrl = useSlice
-    ? `${API_BASE}/api/cloud_slice?cam=${encodeURIComponent(companionCam)}&date=${encodeURIComponent(selDate)}&file=${encodeURIComponent(f.name)}&offset=${alignedBase}&dur=${cloudSliceDur}&clarity=${encodeURIComponent(voiceClarityMode)}`
+    ? `${API_BASE}/api/cloud_slice?cam=${encodeURIComponent(companionCam)}&date=${encodeURIComponent(selDate)}&file=${encodeURIComponent(f.name)}&offset=${alignedBase}&dur=${cloudSliceDur}&clarity=${encodeURIComponent(effClarity)}`
     : `${API_BASE}${companionRawUrl}`;
 
   const curKey = vB.getAttribute('data-cloud-url') || '';
   const canSeekInLoaded = useSlice
-    && curKey.startsWith(`dual_${companionCam}_${f.name}#slice_`)
+    && curKey.startsWith(`dual_${selDate}_${companionCam}_${f.name}#slice_`)
     && vB.readyState >= 1
     && offsetSec >= _dualCompanionSliceBase
     && offsetSec <= (_dualCompanionSliceBase + (vB.duration || cloudSliceDur) - 2);
   const isSameFull = (!useSlice) && (curKey === sliceKey) && vB.readyState >= 1;
+  if (curKey === sliceKey && vB.readyState < 1) return;
 
   vB.removeAttribute('poster');
   vB.preload = 'auto';
@@ -2664,7 +2685,7 @@ function selectDualLive(isAutoBoot) {
   isLiveMode = true;
   curSegIndex = -1;
   const badge = document.getElementById('modeBadge');
-  badge.textContent = '🏠 全屋双摄 2K';
+  badge.textContent = '🏠 双摄2K';
   badge.style.background = '#ef4444';
   if (currentTab === 'ai') loadAiEvents(false);
   if (IS_CLOUD_SHELL && !API_BASE) { syncHudControls(); return; }
@@ -3171,10 +3192,10 @@ function updateClipBtnLabel() {
   const inPlayback = (currentTab !== 'live') || !isLiveMode || isDoorbell;
   btn.style.display = 'inline-flex';
   if (!inPlayback) {
-    btn.innerHTML = '✂️ 回溯30秒存相册';
+    btn.innerHTML = '✂️ 录30秒';
     if (fullBtn) fullBtn.style.display = 'none';
   } else {
-    btn.innerHTML = isDoorbell ? '📲 保存门铃视频存相册' : '✂️ 截取30秒存相册';
+    btn.innerHTML = isDoorbell ? '📲 存门铃' : '✂️ 截30秒';
     if (fullBtn) fullBtn.style.display = isDoorbell ? 'none' : 'inline-flex';
   }
 }
@@ -3638,9 +3659,10 @@ function playCloudFile(f, offsetSec) {
   const selDate = (cloudData && cloudData.selected_date) || '';
   const alignedBase = useSlice ? (Math.floor(currentCloudOffset / 30) * 30) : 0;
   const subOffset = useSlice ? Math.max(0, currentCloudOffset - alignedBase) : currentCloudOffset;
-  const sliceKey = useSlice ? `${effectiveUrl}#slice_${alignedBase}_${voiceClarityMode}` : effectiveUrl;
+  const effClarity = (soundUnlocked && voiceClarityMode && voiceClarityMode !== 'raw') ? voiceClarityMode : 'raw';
+  const sliceKey = useSlice ? `${selDate}_${effectiveUrl}#slice_${alignedBase}_${effClarity}` : `${selDate}_${effectiveUrl}`;
   const fullUrl = useSlice
-    ? `${API_BASE}/api/cloud_slice?cam=${encodeURIComponent(currentCam)}&date=${encodeURIComponent(selDate)}&file=${encodeURIComponent(f.name)}&offset=${alignedBase}&dur=${cloudSliceDur}&clarity=${encodeURIComponent(voiceClarityMode)}`
+    ? `${API_BASE}/api/cloud_slice?cam=${encodeURIComponent(currentCam)}&date=${encodeURIComponent(selDate)}&file=${encodeURIComponent(f.name)}&offset=${alignedBase}&dur=${cloudSliceDur}&clarity=${encodeURIComponent(effClarity)}`
     : `${API_BASE}${effectiveUrl}`;
 
   const curLoadedKey = activeVid.getAttribute('data-cloud-url') || '';
