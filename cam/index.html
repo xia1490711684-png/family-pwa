@@ -1211,7 +1211,7 @@
   </div>
 
   <div class="ios-tip">
-    🚀 <b>全屋双摄 2K 极速引擎 v63 超低延迟锁时版 · 消除22秒累积漂移 · 墙钟帧率自适应对齐与1.04x无感追帧</b>：双硬件解码器后台常驻预热（客厅⇄餐厅 <b>0.03秒</b> 零黑屏瞬切，支持画面左右轻滑切换） · 1.06x 无感追帧准实时 · 20TB 云盘全量免费回放（无 9 秒限制）！
+    🚀 <b>全屋双摄 2K 极速引擎 v64 超低延迟锁时版 · 消除22秒累积漂移 · 墙钟帧率自适应对齐与1.04x无感追帧</b>：双硬件解码器后台常驻预热（客厅⇄餐厅 <b>0.03秒</b> 零黑屏瞬切，支持画面左右轻滑切换） · 1.06x 无感追帧准实时 · 20TB 云盘全量免费回放（无 9 秒限制）！
   </div>
 
 <script>
@@ -2405,10 +2405,10 @@ function syncDualCompanionRecent(targetWallSec) {
   vB.playsInline = true;
   vB.muted = !(soundUnlocked && dualAudioIdx === 1);
   if (curAttr === matchSeg.url) {
-    // CRITICAL v61 FIX: if already loading this exact segment over cpolar (readyState < 1), DO NOT abort & reload every 800ms!
-    if (vB.readyState < 1) return;
+    // CRITICAL v64 FIX: never abort in-flight load OR cancel an active keyframe seek over cpolar!
+    if (vB.readyState < 2 || vB.seeking) return;
     try {
-      if (Math.abs((vB.currentTime || 0) - subOff) > 0.55) vB.currentTime = subOff;
+      if (Math.abs((vB.currentTime || 0) - subOff) > 1.25) vB.currentTime = subOff;
     } catch (e) {}
     vB.playbackRate = (activeVid && activeVid.playbackRate) || playbackRateVal || 1.0;
     if (!activeVid || !activeVid.paused) safePlayCompanion(vB);
@@ -2613,9 +2613,9 @@ setInterval(() => {
     if (standbyVid.playbackRate !== activeVid.playbackRate) {
       standbyVid.playbackRate = activeVid.playbackRate;
     }
-    if (currentTab === 'cloud' && currentCloudFile && standbyVid.readyState >= 2) {
+    if (currentTab === 'cloud' && currentCloudFile && standbyVid.readyState >= 2 && !standbyVid.seeking) {
       const targetSub = cloudSliceMode ? (getCloudVirtualTime() - _dualCompanionSliceBase) : getCloudVirtualTime();
-      if (targetSub >= 0 && Math.abs((standbyVid.currentTime || 0) - targetSub) > 0.75) {
+      if (targetSub >= 0 && Math.abs((standbyVid.currentTime || 0) - targetSub) > 1.15) {
         standbyVid.currentTime = targetSub;
       }
     } else if (currentTab !== 'cloud' && curSegIndex >= 0) {
