@@ -134,6 +134,10 @@
   .player-wrap.doorbell-split.db-zoom-top #videoB { display: none !important; }
   .player-wrap.doorbell-split.db-zoom-bot #videoA { display: none !important; }
   .player-wrap.doorbell-split.db-zoom-bot #videoB { height: 100% !important; object-fit: contain !important; }
+  .player-wrap.doorbell-split.doorbell-merged { aspect-ratio: 960/1164; }
+  .player-wrap.doorbell-split.doorbell-merged #videoA { height: 100% !important; width: 100% !important; object-fit: contain !important; display: block !important; opacity: 1 !important; }
+  .player-wrap.doorbell-split.doorbell-merged #videoB { display: none !important; }
+  .player-wrap.doorbell-split.doorbell-merged #dbPillBot { top: calc(53.6% + 8px); }
   .player-wrap.fs-active.doorbell-split { aspect-ratio: unset !important; }
   .player-wrap.fs-active.doorbell-split .video-stage { position: absolute !important; top: 0; left: 0; flex-direction: column !important; gap: 2px; }
   .db-split-badges { display: none; position: absolute; inset: 0; z-index: 19; pointer-events: none; }
@@ -1289,10 +1293,13 @@ let doorbellZoomMode = 'split';
 let _dbSyncBound = false;
 let _dbCurrentBotOffset = 0;
 
+let isDoorbellMergedSingle = false;
+
 function exitDoorbellSplit() {
   const pw = document.getElementById('playerWrap');
-  if (pw) pw.classList.remove('doorbell-split', 'db-zoom-top', 'db-zoom-bot');
+  if (pw) pw.classList.remove('doorbell-split', 'doorbell-merged', 'db-zoom-top', 'db-zoom-bot');
   doorbellZoomMode = 'split';
+  isDoorbellMergedSingle = false;
   if (isDoorbellSplit) {
     isDoorbellSplit = false;
     const vB = document.getElementById('videoB');
@@ -1306,6 +1313,41 @@ function exitDoorbellSplit() {
   }
 }
 
+function _switchMergedLensSource(targetMode) {
+  const f = currentCloudFile;
+  const vA = document.getElementById('videoA');
+  const pw = document.getElementById('playerWrap');
+  if (!f || !vA || !pw) return;
+  const curT = Number(vA.currentTime || 0);
+  const wasPaused = Boolean(vA.paused);
+  let nextRelUrl = f.merged_url || f.url;
+  let nextTime = curT;
+  if (targetMode === 'top') {
+    nextRelUrl = f.top_url || f.url;
+    nextTime = Math.max(0, curT + (Number(f.bot_offset_sec || 0) < 0 ? Math.abs(Number(f.bot_offset_sec || 0)) : 0));
+    pw.classList.remove('db-zoom-bot');
+    pw.classList.add('doorbell-merged', 'db-zoom-top');
+  } else if (targetMode === 'bot') {
+    nextRelUrl = f.bot_url || f.url;
+    nextTime = Math.max(0, curT + (Number(f.bot_offset_sec || 0) > 0 ? Number(f.bot_offset_sec || 0) : 0));
+    pw.classList.remove('db-zoom-top');
+    pw.classList.add('doorbell-merged', 'db-zoom-bot');
+  } else {
+    pw.classList.remove('db-zoom-top', 'db-zoom-bot');
+    pw.classList.add('doorbell-merged');
+  }
+  const fullU = `${API_BASE}${nextRelUrl}`;
+  vA.setAttribute('data-cloud-url', nextRelUrl);
+  vA.onloadedmetadata = () => {
+    try { vA.currentTime = Math.min(Math.max(0, (vA.duration || 999) - 0.1), nextTime); } catch (e) {}
+    vA.playbackRate = playbackRateVal || 1.0;
+    if (!wasPaused) tryPlayVideo(vA);
+  };
+  vA.src = fullU;
+  vA.load();
+  if (!wasPaused) tryPlayVideo(vA);
+}
+
 function toggleDoorbellLensZoom(which) {
   const pw = document.getElementById('playerWrap');
   if (!pw || !isDoorbellSplit) return;
@@ -1313,21 +1355,29 @@ function toggleDoorbellLensZoom(which) {
   const pBot = document.getElementById('dbPillBot');
   if (doorbellZoomMode === which) {
     doorbellZoomMode = 'split';
-    pw.classList.remove('db-zoom-top', 'db-zoom-bot');
-    if (pTop) pTop.textContent = '⬆️ 上摄 · 走廊主镜';
-    if (pBot) pBot.textContent = '⬇️ 下摄 · 地面快递';
-    showLoadingToast('⬆️⬇️ 已恢复上下双摄分屏', 1000);
+    if (isDoorbellMergedSingle) {
+      _switchMergedLensSource('split');
+    } else {
+      pw.classList.remove('db-zoom-top', 'db-zoom-bot');
+    }
+    if (pTop) pTop.textContent = isDoorbellMergedSingle ? '⬆️ 上摄 · 0ms帧锁' : '⬆️ 上摄 · 走廊主镜';
+    if (pBot) pBot.textContent = isDoorbellMergedSingle ? '⬇️ 下摄 · 0ms帧锁' : '⬇️ 下摄 · 地面快递';
+    showLoadingToast('⬆️⬇️ 已恢复 0ms 帧锁上下双摄', 1000);
   } else {
     doorbellZoomMode = which;
-    pw.classList.remove('db-zoom-top', 'db-zoom-bot');
-    pw.classList.add(which === 'top' ? 'db-zoom-top' : 'db-zoom-bot');
-    if (pTop) pTop.textContent = (which === 'top') ? '⬆️ 上摄放大中 (点此恢复上下分屏)' : '⬆️ 上摄 · 走廊主镜';
-    if (pBot) pBot.textContent = (which === 'bot') ? '⬇️ 下摄放大中 (点此恢复上下分屏)' : '⬇️ 下摄 · 地面快递';
+    if (isDoorbellMergedSingle) {
+      _switchMergedLensSource(which);
+    } else {
+      pw.classList.remove('db-zoom-top', 'db-zoom-bot');
+      pw.classList.add(which === 'top' ? 'db-zoom-top' : 'db-zoom-bot');
+    }
+    if (pTop) pTop.textContent = (which === 'top') ? '⬆️ 上摄原画中 (点此恢复双摄)' : '⬆️ 上摄 · 走廊主镜';
+    if (pBot) pBot.textContent = (which === 'bot') ? '⬇️ 下摄原画中 (点此恢复双摄)' : '⬇️ 下摄 · 地面快递';
   }
 }
 
 function _syncDoorbellBottomToTop(forceSeek) {
-  if (!isDoorbellSplit) return;
+  if (!isDoorbellSplit || isDoorbellMergedSingle) return;
   const vA = document.getElementById('videoA');
   const vB = document.getElementById('videoB');
   if (!vA || !vB || !vB.getAttribute('data-db-bot-url')) return;
@@ -1376,10 +1426,22 @@ function activateDoorbellSplitVideo(f, offsetSec) {
   isDoorbellSplit = true;
   doorbellZoomMode = 'split';
   _dbCurrentBotOffset = Number(f.bot_offset_sec || 0);
-  pw.classList.remove('dual-mode', 'db-zoom-top', 'db-zoom-bot');
+  pw.classList.remove('dual-mode', 'db-zoom-top', 'db-zoom-bot', 'doorbell-merged');
   pw.classList.add('doorbell-split');
   const pTop = document.getElementById('dbPillTop');
   const pBot = document.getElementById('dbPillBot');
+  if (f.merged_url) {
+    isDoorbellMergedSingle = true;
+    pw.classList.add('doorbell-merged');
+    if (pTop) pTop.textContent = '⬆️ 上摄 · 0ms帧锁';
+    if (pBot) pBot.textContent = '⬇️ 下摄 · 0ms帧锁';
+    try { vB.pause(); } catch (e) {}
+    vB.removeAttribute('src');
+    vB.removeAttribute('data-db-bot-url');
+    try { vB.load(); } catch (e) {}
+    return true;
+  }
+  isDoorbellMergedSingle = false;
   if (pTop) pTop.textContent = '⬆️ 上摄 · 走廊主镜';
   if (pBot) pBot.textContent = '⬇️ 下摄 · 地面快递';
 
@@ -3285,15 +3347,16 @@ function playCloudFile(f, offsetSec) {
   const tSpec = document.getElementById('teleSpec');
   if (tSpec) tSpec.textContent = `正在回放: ${formatDoorbellLabel(f.name)} (${f.size_mb} MB)`;
 
-  const useSlice = shouldUseCloudFastSlice(f);
+  const effectiveUrl = (isDbDual && f.merged_url) ? f.merged_url : f.url;
+  const useSlice = (isDbDual && f.merged_url) ? false : shouldUseCloudFastSlice(f);
   cloudSliceMode = useSlice;
   const selDate = (cloudData && cloudData.selected_date) || '';
   const alignedBase = useSlice ? (Math.floor(currentCloudOffset / 30) * 30) : 0;
   const subOffset = useSlice ? Math.max(0, currentCloudOffset - alignedBase) : currentCloudOffset;
-  const sliceKey = useSlice ? `${f.url}#slice_${alignedBase}_${voiceClarityMode}` : f.url;
+  const sliceKey = useSlice ? `${effectiveUrl}#slice_${alignedBase}_${voiceClarityMode}` : effectiveUrl;
   const fullUrl = useSlice
     ? `${API_BASE}/api/cloud_slice?cam=${encodeURIComponent(currentCam)}&date=${encodeURIComponent(selDate)}&file=${encodeURIComponent(f.name)}&offset=${alignedBase}&dur=${cloudSliceDur}&clarity=${encodeURIComponent(voiceClarityMode)}`
-    : `${API_BASE}${f.url}`;
+    : `${API_BASE}${effectiveUrl}`;
 
   const curLoadedKey = activeVid.getAttribute('data-cloud-url') || '';
   const canSeekInLoadedSlice = useSlice
@@ -3301,7 +3364,7 @@ function playCloudFile(f, offsetSec) {
     && activeVid.readyState >= 1
     && currentCloudOffset >= cloudSliceBaseOffset
     && currentCloudOffset <= (cloudSliceBaseOffset + (activeVid.duration || cloudSliceDur) - 2);
-  const isSameFullUrl = (!useSlice) && (curLoadedKey === f.url) && activeVid.readyState >= 1;
+  const isSameFullUrl = (!useSlice) && (curLoadedKey === effectiveUrl) && activeVid.readyState >= 1;
 
   activeVid.removeAttribute('poster');
   activeVid.onerror = () => { hideLoadingToast(); discoverApiBase(false); };
