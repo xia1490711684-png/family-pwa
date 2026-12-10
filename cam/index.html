@@ -3766,7 +3766,7 @@ function hideScrubThumbCard(floatId) {
 
 function shouldUseCloudFastSlice(f) {
   if (!f || !f.name || !f.name.includes('_2小时连续录像.mp4')) return false;
-  if (IS_CLOUD_SHELL) return true;
+  if (IS_CLOUD_SHELL || isDualMode) return true;
   if (API_BASE && (API_BASE.includes('trycloudflare.com') || API_BASE.includes('.cpolar.'))) return true;
   if (location.hostname.includes('trycloudflare.com') || location.hostname.includes('.cpolar.')) return true;
   return false;
