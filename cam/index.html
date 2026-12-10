@@ -151,7 +151,8 @@
   .player-wrap.dual-mode.dual-focus-b .dual-badges { display: none !important; }
   .player-wrap.dual-mode:not(.dual-focus-a):not(.dual-focus-b) .live-corner-pill,
   .player-wrap.dual-mode:not(.dual-focus-a):not(.dual-focus-b) .live-wave-widget,
-  .player-wrap.dual-mode .btn-unmute { display: none !important; }
+  .player-wrap.dual-mode .btn-unmute,
+  .player-wrap.doorbell-split .live-wave-widget { display: none !important; }
   .player-wrap.fs-active .live-wave-widget { top: 54px !important; left: max(var(--fs-side-pad), 24px) !important; right: auto !important; }
 
   .single-fs-pill {
@@ -1210,7 +1211,7 @@
   </div>
 
   <div class="ios-tip">
-    🚀 <b>全屋双摄 2K 极速引擎 v61 超低延迟锁时版 · 消除22秒累积漂移 · 墙钟帧率自适应对齐与1.04x无感追帧</b>：双硬件解码器后台常驻预热（客厅⇄餐厅 <b>0.03秒</b> 零黑屏瞬切，支持画面左右轻滑切换） · 1.06x 无感追帧准实时 · 20TB 云盘全量免费回放（无 9 秒限制）！
+    🚀 <b>全屋双摄 2K 极速引擎 v62 超低延迟锁时版 · 消除22秒累积漂移 · 墙钟帧率自适应对齐与1.04x无感追帧</b>：双硬件解码器后台常驻预热（客厅⇄餐厅 <b>0.03秒</b> 零黑屏瞬切，支持画面左右轻滑切换） · 1.06x 无感追帧准实时 · 20TB 云盘全量免费回放（无 9 秒限制）！
   </div>
 
 <script>
@@ -1230,8 +1231,8 @@ if ('serviceWorker' in navigator) {
 const CAMS_2K = ['客厅_小米摄像机2K', '餐厅_小米摄像机2K'];
 const IS_CLOUD_SHELL = window.location.hostname.endsWith('github.io');
 const IS_MOBILE = /iPhone|iPad|iPod|Android/i.test(navigator.userAgent);
-const EMBEDDED_TUNNEL = 'https://2140f1c6.r64.cpolar.top';
-const EMBEDDED_IPV6 = 'http://[240e:363:3d24:e500:386d:383:c98c:18cc]:47822';
+const EMBEDDED_TUNNEL = '';
+const EMBEDDED_IPV6 = '';
 const NTFY_TOPIC = 'xia_mihome_2k_nvr_dd39c79a';
 const _cachedApiBase = localStorage.getItem('nvr_api_base') || '';
 const _embTunnel = (EMBEDDED_TUNNEL && !EMBEDDED_TUNNEL.startsWith('__')) ? EMBEDDED_TUNNEL : '';
@@ -3667,11 +3668,11 @@ function playCloudFile(f, offsetSec) {
 
   const curLoadedKey = activeVid.getAttribute('data-cloud-url') || '';
   const canSeekInLoadedSlice = useSlice
-    && (curLoadedKey.startsWith(f.url + '#slice_'))
+    && (curLoadedKey.startsWith(`${selDate}_${effectiveUrl}#slice_`))
     && activeVid.readyState >= 1
     && currentCloudOffset >= cloudSliceBaseOffset
     && currentCloudOffset <= (cloudSliceBaseOffset + (activeVid.duration || cloudSliceDur) - 2);
-  const isSameFullUrl = (!useSlice) && (curLoadedKey === effectiveUrl) && activeVid.readyState >= 1;
+  const isSameFullUrl = (!useSlice) && (curLoadedKey === `${selDate}_${effectiveUrl}`) && activeVid.readyState >= 1;
 
   activeVid.removeAttribute('poster');
   activeVid.onerror = () => { hideLoadingToast(); discoverApiBase(false); };
