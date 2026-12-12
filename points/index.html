@@ -5,14 +5,14 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="瀹跺涵绉垎">
+<meta name="apple-mobile-web-app-title" content="家庭积分">
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
-<link rel="manifest" href="manifest.webmanifest?v=20261212">
-<link rel="apple-touch-icon" sizes="180x180" href="icon-180.png?v=20261212">
-<link rel="icon" type="image/png" href="icon-192.png?v=20261212">
-<title>瀹跺涵鎴愰暱绉垎</title>
+<link rel="manifest" href="manifest.webmanifest?v=20261212b">
+<link rel="apple-touch-icon" sizes="180x180" href="icon-180.png?v=20261212b">
+<link rel="icon" type="image/png" href="icon-192.png?v=20261212b">
+<title>家庭成长积分</title>
 <style>
   * { box-sizing: border-box; }
   body {
@@ -114,33 +114,33 @@
 </head>
 <body>
   <div class="card">
-    <div class="icon-wrap"><img src="icon-192.png" alt="瀹跺涵绉垎"></div>
-    <div class="badge" id="badge">姘镐箙鍥哄畾鍏ュ彛 路 鑷姩瀵诲潃</div>
+    <div class="icon-wrap"><img src="icon-192.png" alt="家庭积分"></div>
+    <div class="badge" id="badge">永久固定入口 · 自动寻址</div>
     <div class="spinner" id="spin"></div>
-    <h1>瀹跺涵鎴愰暱绉垎</h1>
-    <p class="status" id="status">姝ｅ湪鎺㈡祴瀹朵腑涓绘満鍥藉唴鐩磋繛閫氶亾...</p>
+    <h1>家庭成长积分</h1>
+    <p class="status" id="status">正在探测家中主机国内直连通道...</p>
 
     <div class="tip-box" id="installTip">
-      <b>馃摬 寤鸿鍏堝浐瀹氬埌 iPhone 涓诲睆骞曪細</b><br>
-      1. 鐐?Safari 搴曢儴銆屽垎浜?猬嗭笍銆嶁啋銆屾坊鍔犲埌涓诲睆骞曘€?br>
-      2. 浠ュ悗鐐规闈€屽搴Н鍒嗐€嶅浘鏍囧嵆鍙?4G/5G/Wi-Fi 鍏嶆瀛愮寮€
+      <b>建议先固定到 iPhone 主屏幕：</b><br>
+      1. 点 Safari 底部「分享」→「添加到主屏幕」<br>
+      2. 以后点桌面「家庭积分」图标即可 4G/5G/Wi-Fi 免梯子秒开
     </div>
 
     <div class="pin-box" id="pinBox">
-      <label for="pinInput">棣栨浣跨敤璇疯緭鍏?6 浣嶅搴В閿?PIN 鐮侊紙浠呭瓨鏈満锛屼互鍚庤嚜鍔ㄧ櫥褰曪級</label>
-      <input type="tel" inputmode="numeric" maxlength="6" id="pinInput" placeholder="鈥⑩€⑩€⑩€⑩€⑩€? autocomplete="off">
+      <label for="pinInput">首次使用请输入 6 位家庭解锁 PIN 码（仅存本机，以后自动登录）</label>
+      <input type="tel" inputmode="numeric" maxlength="6" id="pinInput" placeholder="••••••" autocomplete="off">
       <div class="pin-err" id="pinErr"></div>
-      <button class="btn btn-success" id="btnPinUnlock" type="button">瑙ｉ攣骞惰繘鍏ュ搴Н鍒?/button>
+      <button class="btn btn-success" id="btnPinUnlock" type="button">解锁并进入家庭积分</button>
     </div>
 
     <div class="btns" id="btns">
-      <a class="btn btn-primary" id="btnGo" href="#">绔嬪嵆杩涘叆瀹跺涵绉垎</a>
-      <a class="btn btn-secondary btn-half" id="btnLan" href="http://192.168.1.138:8088/">馃彔 鍚?Wi-Fi 鐩磋繛</a>
-      <button class="btn btn-secondary btn-half" id="btnRetry" type="button">閲嶆柊鎺㈡祴</button>
+      <a class="btn btn-primary" id="btnGo" href="#">立即进入家庭积分</a>
+      <a class="btn btn-secondary btn-half" id="btnLan" href="http://192.168.1.138:8088/">同 Wi-Fi 直连</a>
+      <button class="btn btn-secondary btn-half" id="btnRetry" type="button">重新探测</button>
     </div>
 
-    <div class="meta" id="meta">鍥藉唴鐩磋繛 cpolar HTTPS 路 Tailscale 路 瀹跺涵灞€鍩熺綉澶氶€氶亾鑷姩鍒囨崲</div>
-    <button class="reset-link" id="btnReset" type="button" style="display:none">娓呴櫎鏈満宸蹭繚瀛樼殑瀹跺涵鍑瘉</button>
+    <div class="meta" id="meta">国内直连 cpolar HTTPS · Tailscale · 家庭局域网多通道自动切换</div>
+    <button class="reset-link" id="btnReset" type="button" style="display:none">清除本机已保存的家庭凭证</button>
   </div>
 
 <script>
@@ -213,7 +213,7 @@
   async function fetchNtfyEndpoints() {
     const res = await withTimeout(
       fetch("https://ntfy.sh/" + NTFY_TOPIC + "/json?poll=1&since=24h&_=" + Date.now(), { cache: "no-store" }),
-      4000
+      2800
     );
     if (!res.ok) throw new Error("ntfy " + res.status);
     const lines = (await res.text()).split(/\r?\n/).filter(Boolean);
@@ -230,7 +230,7 @@
   }
 
   async function fetchRepoEndpoints() {
-    const res = await withTimeout(fetch("../cam/endpoints.json?_=" + Date.now(), { cache: "no-store" }), 3500);
+    const res = await withTimeout(fetch("../cam/endpoints.json?_=" + Date.now(), { cache: "no-store" }), 3000);
     if (!res.ok) throw new Error("endpoints.json " + res.status);
     const msg = await res.json();
     return { source: "github", ep: msg || {} };
@@ -261,27 +261,23 @@
       ordered.push({ origin: nu, label });
     };
 
-    // Priority 1: domestic cpolar HTTPS (China 4G/5G/Wi-Fi direct, no VPN needed)
     for (const item of epList) {
       const ep = item.ep || {};
-      if (ep.tunnel_cpolar) push(ep.tunnel_cpolar, "鍥藉唴鐩磋繛閫氶亾 (cpolar)");
-      if (ep.tunnel && String(ep.tunnel).includes(".cpolar.")) push(ep.tunnel, "鍥藉唴鐩磋繛閫氶亾 (cpolar)");
+      if (ep.tunnel_cpolar) push(ep.tunnel_cpolar, "国内直连通道 (cpolar)");
+      if (ep.tunnel && String(ep.tunnel).includes(".cpolar.")) push(ep.tunnel, "国内直连通道 (cpolar)");
     }
-    // Cached last working origin
     try {
       const cached = localStorage.getItem(LS_LAST_ORIGIN);
-      if (cached) push(cached, "鏈€杩戝彲鐢ㄩ€氶亾");
+      if (cached) push(cached, "最近可用通道");
     } catch (e) {}
-    // Priority 2: Tailscale HTTPS
     for (const item of epList) {
       const ep = item.ep || {};
-      if (ep.tunnel_tailscale) push(ep.tunnel_tailscale, "Tailscale 鐩磋繛");
+      if (ep.tunnel_tailscale) push(ep.tunnel_tailscale, "Tailscale 直连");
     }
-    // Priority 3: generic / Cloudflare fallback
     for (const item of epList) {
       const ep = item.ep || {};
-      if (ep.tunnel) push(ep.tunnel, "澶囩敤澶栫綉閫氶亾");
-      if (ep.tunnel_cf) push(ep.tunnel_cf, "Cloudflare 澶囩敤閫氶亾");
+      if (ep.tunnel) push(ep.tunnel, "备用外网通道");
+      if (ep.tunnel_cf) push(ep.tunnel_cf, "Cloudflare 备用通道");
     }
     return ordered;
   }
@@ -297,12 +293,12 @@
   async function doPinUnlock() {
     const pin = (pinInput.value || "").trim();
     if (pin.length < 4) {
-      pinErr.textContent = "璇疯緭鍏?6 浣嶆暟瀛?PIN 鐮?;
+      pinErr.textContent = "请输入 6 位数字 PIN 码";
       return;
     }
     pinErr.textContent = "";
     btnPinUnlock.disabled = true;
-    btnPinUnlock.textContent = "姝ｅ湪楠岃瘉...";
+    btnPinUnlock.textContent = "正在验证...";
     try {
       const res = await withTimeout(fetch(normOrigin(activeOrigin) + "/points/api/pin-unlock", {
         method: "POST",
@@ -312,19 +308,19 @@
       }), 8000);
       const j = await res.json().catch(() => ({}));
       if (!res.ok || !j.ok || !j.familyId || !j.key) {
-        pinErr.textContent = (res.status === 403) ? "PIN 鐮佷笉姝ｇ‘锛岃閲嶈瘯" : ("瑙ｉ攣澶辫触锛? + (j.detail || res.status));
+        pinErr.textContent = (res.status === 403) ? "PIN 码不正确，请重试" : ("解锁失败：" + (j.detail || res.status));
         btnPinUnlock.disabled = false;
-        btnPinUnlock.textContent = "瑙ｉ攣骞惰繘鍏ュ搴Н鍒?;
+        btnPinUnlock.textContent = "解锁并进入家庭积分";
         return;
       }
       saveCreds(j.familyId, j.key);
       const target = buildTargetUrl(activeOrigin, { familyId: j.familyId, key: j.key });
-      statusEl.textContent = "瑙ｉ攣鎴愬姛锛佹鍦ㄨ繘鍏ュ搴Н鍒嗗苟鑷姩鍚屾鏁版嵁...";
+      statusEl.textContent = "解锁成功！正在进入家庭积分并自动同步数据...";
       location.replace(target);
     } catch (e) {
-      pinErr.textContent = "缃戠粶杩炴帴澶辫触锛岃鐐归噸鏂版帰娴嬪悗閲嶈瘯";
+      pinErr.textContent = "网络连接失败，请点重新探测后重试";
       btnPinUnlock.disabled = false;
-      btnPinUnlock.textContent = "瑙ｉ攣骞惰繘鍏ュ搴Н鍒?;
+      btnPinUnlock.textContent = "解锁并进入家庭积分";
     }
   }
 
@@ -345,7 +341,7 @@
 
     let found = null;
     for (const cand of cands) {
-      statusEl.textContent = "姝ｅ湪楠岃瘉 " + cand.label + "...";
+      statusEl.textContent = "正在验证 " + cand.label + "...";
       if (await probePointsHealth(cand.origin)) {
         found = cand;
         break;
@@ -356,21 +352,21 @@
     btnLan.href = LAN_FALLBACK;
 
     if (!found) {
-      badgeEl.textContent = "閫氶亾鏆傛椂绂荤嚎";
+      badgeEl.textContent = "通道暂时离线";
       badgeEl.className = "badge err";
-      statusEl.textContent = "鏈兘杩炰笂鍏綉闅ч亾锛堝彲鑳藉涓彴寮忔満鎴栫瑪璁版湰浼戠湢涓級銆傚鍦ㄥ閲岋紝鍙洿鎺ョ偣銆屽悓 Wi-Fi 鐩磋繛銆嶃€?;
+      statusEl.textContent = "未能连上公网隧道（可能家中台式机或笔记本休眠中）。如在家里，可直接点「同 Wi-Fi 直连」。";
       btnGo.style.display = "none";
       btnsEl.style.display = "flex";
-      if (updatedAt) metaEl.textContent = "鏈€杩戣矾鐢辨洿鏂版椂闂达細" + updatedAt;
+      if (updatedAt) metaEl.textContent = "最近路由更新时间：" + updatedAt;
       return;
     }
 
     activeOrigin = found.origin;
     try { localStorage.setItem(LS_LAST_ORIGIN, activeOrigin); } catch (e) {}
 
-    badgeEl.textContent = "鉁?" + found.label + " 宸插氨缁?;
+    badgeEl.textContent = "已联通 · " + found.label;
     badgeEl.className = "badge ok";
-    if (updatedAt) metaEl.textContent = "璺敱鏇存柊锛? + updatedAt + " 路 褰撳墠绾胯矾锛? + found.label;
+    if (updatedAt) metaEl.textContent = "路由更新：" + updatedAt + " · 当前线路：" + found.label;
 
     const creds = loadCreds();
     if (creds) {
@@ -379,21 +375,20 @@
       btnReset.style.display = "inline-block";
       if (installMode) {
         installTip.style.display = "block";
-        statusEl.textContent = "閫氶亾宸茶仈閫氫笖鏈満鍑瘉宸插氨缁紒鍏堟坊鍔犲埌涓诲睆骞曪紝鍐嶇偣鍑讳笅鏂硅繘鍏ワ細";
+        statusEl.textContent = "通道已联通且本机凭证已就绪！先添加到主屏幕，再点击下方进入：";
         btnsEl.style.display = "flex";
       } else {
-        statusEl.textContent = "宸茶仈閫氾紝姝ｅ湪杩涘叆瀹跺涵绉垎...";
+        statusEl.textContent = "已联通，正在进入家庭积分...";
         location.replace(target);
       }
       return;
     }
 
-    // First-time visit on this device/PWA: show 6-digit PIN unlock box
     if (installMode) installTip.style.display = "block";
-    statusEl.textContent = "宸茶繛涓婂涓搴Н鍒嗕富鏈猴紒棣栨鍦ㄦ湰璁惧鎵撳紑璇疯緭鍏?6 浣?PIN 鐮佽嚜鍔ㄥ悓姝ユ暟鎹細";
+    statusEl.textContent = "已连上家中家庭积分主机！首次在本设备打开请输入 6 位 PIN 码自动同步数据：";
     pinBox.style.display = "block";
     btnGo.href = buildTargetUrl(activeOrigin, null);
-    btnGo.textContent = "鏆備笉杈撳叆 PIN锛岀洿鎺ユ墦寮€椤甸潰";
+    btnGo.textContent = "暂不输入 PIN，直接打开页面";
     btnGo.className = "btn btn-secondary";
     btnsEl.style.display = "flex";
     setTimeout(() => { try { pinInput.focus(); } catch (e) {} }, 150);
