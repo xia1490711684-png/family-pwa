@@ -1,0 +1,406 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="瀹跺涵绉垎">
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<meta http-equiv="Pragma" content="no-cache">
+<meta http-equiv="Expires" content="0">
+<link rel="manifest" href="manifest.webmanifest?v=20261212">
+<link rel="apple-touch-icon" sizes="180x180" href="icon-180.png?v=20261212">
+<link rel="icon" type="image/png" href="icon-192.png?v=20261212">
+<title>瀹跺涵鎴愰暱绉垎</title>
+<style>
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    min-height: 100dvh;
+    background: linear-gradient(160deg, #0f172a 0%, #1a365d 55%, #1e3a5f 100%);
+    color: #f1f5f9;
+    font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Helvetica Neue", sans-serif;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 18px;
+  }
+  .card {
+    width: 100%;
+    max-width: 420px;
+    background: rgba(15, 23, 42, 0.88);
+    border: 1px solid rgba(148, 163, 184, 0.22);
+    border-radius: 22px;
+    padding: 26px 20px;
+    text-align: center;
+    box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45);
+    backdrop-filter: blur(12px);
+  }
+  .icon-wrap {
+    width: 68px; height: 68px; margin: 0 auto 12px;
+    border-radius: 18px; overflow: hidden;
+    box-shadow: 0 10px 24px rgba(0,0,0,0.35);
+  }
+  .icon-wrap img { width: 100%; height: 100%; display: block; }
+  .badge {
+    display: inline-block;
+    font-size: 12px; font-weight: 600;
+    color: #fde047;
+    background: rgba(250, 204, 21, 0.14);
+    border: 1px solid rgba(250, 204, 21, 0.32);
+    padding: 4px 12px; border-radius: 999px;
+    margin-bottom: 10px;
+  }
+  .badge.ok {
+    color: #4ade80;
+    background: rgba(74, 222, 128, 0.14);
+    border-color: rgba(74, 222, 128, 0.32);
+  }
+  .badge.err {
+    color: #fca5a5;
+    background: rgba(248, 113, 113, 0.14);
+    border-color: rgba(248, 113, 113, 0.32);
+  }
+  h1 { margin: 0 0 8px; font-size: 22px; font-weight: 700; }
+  .status { margin: 0 0 16px; font-size: 13px; color: #cbd5e1; line-height: 1.55; word-break: break-all; }
+  .spinner {
+    width: 30px; height: 30px; margin: 0 auto 14px;
+    border: 3px solid rgba(253, 224, 71, 0.22); border-top-color: #fde047;
+    border-radius: 50%; animation: spin 0.8s linear infinite;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  .pin-box {
+    display: none; text-align: left;
+    background: rgba(30, 41, 59, 0.72);
+    border: 1px solid rgba(148, 163, 184, 0.22);
+    border-radius: 16px; padding: 14px; margin: 12px 0;
+  }
+  .pin-box label { display: block; font-size: 13px; color: #e2e8f0; margin-bottom: 8px; font-weight: 600; }
+  .pin-box input {
+    width: 100%; padding: 12px 14px; border-radius: 12px;
+    border: 1px solid #475569; background: #0f172a; color: #fff;
+    font-size: 20px; letter-spacing: 6px; text-align: center;
+    margin-bottom: 10px; outline: none;
+  }
+  .pin-box input:focus { border-color: #38bdf8; }
+  .pin-err { color: #fca5a5; font-size: 12px; margin: -4px 0 8px; min-height: 16px; }
+  .tip-box {
+    display: none; text-align: left;
+    background: rgba(56, 189, 248, 0.12);
+    border: 1px solid rgba(56, 189, 248, 0.3);
+    border-radius: 14px; padding: 12px 14px;
+    font-size: 13px; color: #e0f2fe; line-height: 1.6;
+    margin-bottom: 14px;
+  }
+  .btns { display: none; gap: 10px; margin-top: 12px; flex-wrap: wrap; }
+  .btn {
+    flex: 1 1 100%;
+    display: inline-block; padding: 13px 14px;
+    border-radius: 13px; text-decoration: none;
+    font-size: 15px; font-weight: 600; border: none;
+    cursor: pointer; text-align: center;
+  }
+  .btn-half { flex: 1 1 45%; font-size: 14px; padding: 11px 10px; }
+  .btn-primary { background: linear-gradient(135deg, #0284c7, #2563eb); color: #fff; }
+  .btn-success { background: linear-gradient(135deg, #16a34a, #22c55e); color: #fff; }
+  .btn-secondary { background: #1e293b; color: #cbd5e1; border: 1px solid #334155; }
+  .meta { margin-top: 14px; font-size: 11px; color: #94a3b8; line-height: 1.5; }
+  .reset-link {
+    display: inline-block; margin-top: 10px; font-size: 12px;
+    color: #94a3b8; text-decoration: underline; cursor: pointer; background: none; border: none;
+  }
+</style>
+</head>
+<body>
+  <div class="card">
+    <div class="icon-wrap"><img src="icon-192.png" alt="瀹跺涵绉垎"></div>
+    <div class="badge" id="badge">姘镐箙鍥哄畾鍏ュ彛 路 鑷姩瀵诲潃</div>
+    <div class="spinner" id="spin"></div>
+    <h1>瀹跺涵鎴愰暱绉垎</h1>
+    <p class="status" id="status">姝ｅ湪鎺㈡祴瀹朵腑涓绘満鍥藉唴鐩磋繛閫氶亾...</p>
+
+    <div class="tip-box" id="installTip">
+      <b>馃摬 寤鸿鍏堝浐瀹氬埌 iPhone 涓诲睆骞曪細</b><br>
+      1. 鐐?Safari 搴曢儴銆屽垎浜?猬嗭笍銆嶁啋銆屾坊鍔犲埌涓诲睆骞曘€?br>
+      2. 浠ュ悗鐐规闈€屽搴Н鍒嗐€嶅浘鏍囧嵆鍙?4G/5G/Wi-Fi 鍏嶆瀛愮寮€
+    </div>
+
+    <div class="pin-box" id="pinBox">
+      <label for="pinInput">棣栨浣跨敤璇疯緭鍏?6 浣嶅搴В閿?PIN 鐮侊紙浠呭瓨鏈満锛屼互鍚庤嚜鍔ㄧ櫥褰曪級</label>
+      <input type="tel" inputmode="numeric" maxlength="6" id="pinInput" placeholder="鈥⑩€⑩€⑩€⑩€⑩€? autocomplete="off">
+      <div class="pin-err" id="pinErr"></div>
+      <button class="btn btn-success" id="btnPinUnlock" type="button">瑙ｉ攣骞惰繘鍏ュ搴Н鍒?/button>
+    </div>
+
+    <div class="btns" id="btns">
+      <a class="btn btn-primary" id="btnGo" href="#">绔嬪嵆杩涘叆瀹跺涵绉垎</a>
+      <a class="btn btn-secondary btn-half" id="btnLan" href="http://192.168.1.138:8088/">馃彔 鍚?Wi-Fi 鐩磋繛</a>
+      <button class="btn btn-secondary btn-half" id="btnRetry" type="button">閲嶆柊鎺㈡祴</button>
+    </div>
+
+    <div class="meta" id="meta">鍥藉唴鐩磋繛 cpolar HTTPS 路 Tailscale 路 瀹跺涵灞€鍩熺綉澶氶€氶亾鑷姩鍒囨崲</div>
+    <button class="reset-link" id="btnReset" type="button" style="display:none">娓呴櫎鏈満宸蹭繚瀛樼殑瀹跺涵鍑瘉</button>
+  </div>
+
+<script>
+(function () {
+  const NTFY_TOPIC = "xia_mihome_2k_nvr_dd39c79a";
+  const LS_CREDS = "fp_pwa_creds_v1";
+  const LS_LAST_ORIGIN = "fp_pwa_last_origin_v1";
+  const LAN_FALLBACK = "http://192.168.1.138:8088/";
+
+  const badgeEl = document.getElementById("badge");
+  const spinEl = document.getElementById("spin");
+  const statusEl = document.getElementById("status");
+  const installTip = document.getElementById("installTip");
+  const pinBox = document.getElementById("pinBox");
+  const pinInput = document.getElementById("pinInput");
+  const pinErr = document.getElementById("pinErr");
+  const btnPinUnlock = document.getElementById("btnPinUnlock");
+  const btnsEl = document.getElementById("btns");
+  const btnGo = document.getElementById("btnGo");
+  const btnLan = document.getElementById("btnLan");
+  const btnRetry = document.getElementById("btnRetry");
+  const metaEl = document.getElementById("meta");
+  const btnReset = document.getElementById("btnReset");
+
+  const qs = new URLSearchParams(location.search);
+  const installMode = qs.get("install") === "1";
+
+  function withTimeout(promise, ms) {
+    return new Promise((resolve, reject) => {
+      const id = setTimeout(() => reject(new Error("timeout")), ms);
+      promise.then(v => { clearTimeout(id); resolve(v); }, e => { clearTimeout(id); reject(e); });
+    });
+  }
+
+  function validHttps(u) {
+    return typeof u === "string" && /^https:\/\/[a-z0-9.-]+\.[a-z]{2,}/i.test(u.trim());
+  }
+
+  function normOrigin(u) {
+    return String(u || "").trim().replace(/\/+$/, "");
+  }
+
+  function loadCreds() {
+    try {
+      const raw = localStorage.getItem(LS_CREDS);
+      if (!raw) return null;
+      const obj = JSON.parse(raw);
+      if (obj && typeof obj.familyId === "string" && obj.familyId.length >= 16 &&
+          typeof obj.key === "string" && obj.key.length >= 16) {
+        return obj;
+      }
+    } catch (e) {}
+    return null;
+  }
+
+  function saveCreds(familyId, key) {
+    try {
+      localStorage.setItem(LS_CREDS, JSON.stringify({ familyId, key }));
+    } catch (e) {}
+  }
+
+  function buildTargetUrl(origin, creds) {
+    const base = normOrigin(origin) + "/points/";
+    if (creds && creds.familyId && creds.key) {
+      return base + "#auto_fid=" + encodeURIComponent(creds.familyId) + "&auto_key=" + encodeURIComponent(creds.key);
+    }
+    return base;
+  }
+
+  async function fetchNtfyEndpoints() {
+    const res = await withTimeout(
+      fetch("https://ntfy.sh/" + NTFY_TOPIC + "/json?poll=1&since=24h&_=" + Date.now(), { cache: "no-store" }),
+      4000
+    );
+    if (!res.ok) throw new Error("ntfy " + res.status);
+    const lines = (await res.text()).split(/\r?\n/).filter(Boolean);
+    for (let i = lines.length - 1; i >= 0; i--) {
+      try {
+        const ev = JSON.parse(lines[i]);
+        const msg = ev && ev.message ? JSON.parse(ev.message) : null;
+        if (msg && (validHttps(msg.tunnel_cpolar) || validHttps(msg.tunnel))) {
+          return { source: "ntfy", ep: msg };
+        }
+      } catch (e) {}
+    }
+    throw new Error("ntfy empty");
+  }
+
+  async function fetchRepoEndpoints() {
+    const res = await withTimeout(fetch("../cam/endpoints.json?_=" + Date.now(), { cache: "no-store" }), 3500);
+    if (!res.ok) throw new Error("endpoints.json " + res.status);
+    const msg = await res.json();
+    return { source: "github", ep: msg || {} };
+  }
+
+  async function probePointsHealth(origin) {
+    try {
+      const res = await withTimeout(
+        fetch(normOrigin(origin) + "/points/api/health?_=" + Date.now(), { mode: "cors", cache: "no-store" }),
+        4500
+      );
+      if (!res.ok) return false;
+      const j = await res.json();
+      return Boolean(j && j.ok === true && j.app === "family_points");
+    } catch (e) {
+      return false;
+    }
+  }
+
+  function collectCandidates(epList) {
+    const ordered = [];
+    const seen = new Set();
+    const push = (u, label) => {
+      if (!validHttps(u)) return;
+      const nu = normOrigin(u);
+      if (seen.has(nu)) return;
+      seen.add(nu);
+      ordered.push({ origin: nu, label });
+    };
+
+    // Priority 1: domestic cpolar HTTPS (China 4G/5G/Wi-Fi direct, no VPN needed)
+    for (const item of epList) {
+      const ep = item.ep || {};
+      if (ep.tunnel_cpolar) push(ep.tunnel_cpolar, "鍥藉唴鐩磋繛閫氶亾 (cpolar)");
+      if (ep.tunnel && String(ep.tunnel).includes(".cpolar.")) push(ep.tunnel, "鍥藉唴鐩磋繛閫氶亾 (cpolar)");
+    }
+    // Cached last working origin
+    try {
+      const cached = localStorage.getItem(LS_LAST_ORIGIN);
+      if (cached) push(cached, "鏈€杩戝彲鐢ㄩ€氶亾");
+    } catch (e) {}
+    // Priority 2: Tailscale HTTPS
+    for (const item of epList) {
+      const ep = item.ep || {};
+      if (ep.tunnel_tailscale) push(ep.tunnel_tailscale, "Tailscale 鐩磋繛");
+    }
+    // Priority 3: generic / Cloudflare fallback
+    for (const item of epList) {
+      const ep = item.ep || {};
+      if (ep.tunnel) push(ep.tunnel, "澶囩敤澶栫綉閫氶亾");
+      if (ep.tunnel_cf) push(ep.tunnel_cf, "Cloudflare 澶囩敤閫氶亾");
+    }
+    return ordered;
+  }
+
+  let activeOrigin = "";
+
+  btnRetry.addEventListener("click", () => location.replace(location.pathname + location.search));
+  btnReset.addEventListener("click", () => {
+    try { localStorage.removeItem(LS_CREDS); } catch (e) {}
+    location.replace(location.pathname + location.search);
+  });
+
+  async function doPinUnlock() {
+    const pin = (pinInput.value || "").trim();
+    if (pin.length < 4) {
+      pinErr.textContent = "璇疯緭鍏?6 浣嶆暟瀛?PIN 鐮?;
+      return;
+    }
+    pinErr.textContent = "";
+    btnPinUnlock.disabled = true;
+    btnPinUnlock.textContent = "姝ｅ湪楠岃瘉...";
+    try {
+      const res = await withTimeout(fetch(normOrigin(activeOrigin) + "/points/api/pin-unlock", {
+        method: "POST",
+        mode: "cors",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ pin })
+      }), 8000);
+      const j = await res.json().catch(() => ({}));
+      if (!res.ok || !j.ok || !j.familyId || !j.key) {
+        pinErr.textContent = (res.status === 403) ? "PIN 鐮佷笉姝ｇ‘锛岃閲嶈瘯" : ("瑙ｉ攣澶辫触锛? + (j.detail || res.status));
+        btnPinUnlock.disabled = false;
+        btnPinUnlock.textContent = "瑙ｉ攣骞惰繘鍏ュ搴Н鍒?;
+        return;
+      }
+      saveCreds(j.familyId, j.key);
+      const target = buildTargetUrl(activeOrigin, { familyId: j.familyId, key: j.key });
+      statusEl.textContent = "瑙ｉ攣鎴愬姛锛佹鍦ㄨ繘鍏ュ搴Н鍒嗗苟鑷姩鍚屾鏁版嵁...";
+      location.replace(target);
+    } catch (e) {
+      pinErr.textContent = "缃戠粶杩炴帴澶辫触锛岃鐐归噸鏂版帰娴嬪悗閲嶈瘯";
+      btnPinUnlock.disabled = false;
+      btnPinUnlock.textContent = "瑙ｉ攣骞惰繘鍏ュ搴Н鍒?;
+    }
+  }
+
+  btnPinUnlock.addEventListener("click", doPinUnlock);
+  pinInput.addEventListener("keydown", (e) => { if (e.key === "Enter") doPinUnlock(); });
+
+  async function boot() {
+    const results = await Promise.allSettled([fetchNtfyEndpoints(), fetchRepoEndpoints()]);
+    const epList = [];
+    for (const r of results) {
+      if (r.status === "fulfilled" && r.value) epList.push(r.value);
+    }
+    const cands = collectCandidates(epList);
+    let updatedAt = "";
+    for (const it of epList) {
+      if (it.ep && it.ep.updated) { updatedAt = it.ep.updated; break; }
+    }
+
+    let found = null;
+    for (const cand of cands) {
+      statusEl.textContent = "姝ｅ湪楠岃瘉 " + cand.label + "...";
+      if (await probePointsHealth(cand.origin)) {
+        found = cand;
+        break;
+      }
+    }
+
+    spinEl.style.display = "none";
+    btnLan.href = LAN_FALLBACK;
+
+    if (!found) {
+      badgeEl.textContent = "閫氶亾鏆傛椂绂荤嚎";
+      badgeEl.className = "badge err";
+      statusEl.textContent = "鏈兘杩炰笂鍏綉闅ч亾锛堝彲鑳藉涓彴寮忔満鎴栫瑪璁版湰浼戠湢涓級銆傚鍦ㄥ閲岋紝鍙洿鎺ョ偣銆屽悓 Wi-Fi 鐩磋繛銆嶃€?;
+      btnGo.style.display = "none";
+      btnsEl.style.display = "flex";
+      if (updatedAt) metaEl.textContent = "鏈€杩戣矾鐢辨洿鏂版椂闂达細" + updatedAt;
+      return;
+    }
+
+    activeOrigin = found.origin;
+    try { localStorage.setItem(LS_LAST_ORIGIN, activeOrigin); } catch (e) {}
+
+    badgeEl.textContent = "鉁?" + found.label + " 宸插氨缁?;
+    badgeEl.className = "badge ok";
+    if (updatedAt) metaEl.textContent = "璺敱鏇存柊锛? + updatedAt + " 路 褰撳墠绾胯矾锛? + found.label;
+
+    const creds = loadCreds();
+    if (creds) {
+      const target = buildTargetUrl(activeOrigin, creds);
+      btnGo.href = target;
+      btnReset.style.display = "inline-block";
+      if (installMode) {
+        installTip.style.display = "block";
+        statusEl.textContent = "閫氶亾宸茶仈閫氫笖鏈満鍑瘉宸插氨缁紒鍏堟坊鍔犲埌涓诲睆骞曪紝鍐嶇偣鍑讳笅鏂硅繘鍏ワ細";
+        btnsEl.style.display = "flex";
+      } else {
+        statusEl.textContent = "宸茶仈閫氾紝姝ｅ湪杩涘叆瀹跺涵绉垎...";
+        location.replace(target);
+      }
+      return;
+    }
+
+    // First-time visit on this device/PWA: show 6-digit PIN unlock box
+    if (installMode) installTip.style.display = "block";
+    statusEl.textContent = "宸茶繛涓婂涓搴Н鍒嗕富鏈猴紒棣栨鍦ㄦ湰璁惧鎵撳紑璇疯緭鍏?6 浣?PIN 鐮佽嚜鍔ㄥ悓姝ユ暟鎹細";
+    pinBox.style.display = "block";
+    btnGo.href = buildTargetUrl(activeOrigin, null);
+    btnGo.textContent = "鏆備笉杈撳叆 PIN锛岀洿鎺ユ墦寮€椤甸潰";
+    btnGo.className = "btn btn-secondary";
+    btnsEl.style.display = "flex";
+    setTimeout(() => { try { pinInput.focus(); } catch (e) {} }, 150);
+  }
+
+  boot();
+})();
+</script>
+</body>
+</html>
