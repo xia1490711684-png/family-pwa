@@ -135,6 +135,7 @@
 
     <div class="btns" id="btns">
       <a class="btn btn-primary" id="btnGo" href="#">立即进入家庭积分</a>
+      <a class="btn btn-secondary" id="btnAi" href="#" style="display:none;border-color:rgba(56,189,248,0.45);color:#bae6fd;">🤖 直达学习 AI 运维官</a>
       <a class="btn btn-secondary btn-half" id="btnLan" href="http://192.168.1.138:8088/">同 Wi-Fi 直连</a>
       <button class="btn btn-secondary btn-half" id="btnRetry" type="button">重新探测</button>
     </div>
@@ -160,6 +161,7 @@
   const btnPinUnlock = document.getElementById("btnPinUnlock");
   const btnsEl = document.getElementById("btns");
   const btnGo = document.getElementById("btnGo");
+  const btnAi = document.getElementById("btnAi");
   const btnLan = document.getElementById("btnLan");
   const btnRetry = document.getElementById("btnRetry");
   const metaEl = document.getElementById("meta");
@@ -167,6 +169,7 @@
 
   const qs = new URLSearchParams(location.search);
   const installMode = qs.get("install") === "1";
+  const goAiMode = qs.get("go") === "ai";
 
   function withTimeout(promise, ms) {
     return new Promise((resolve, reject) => {
@@ -367,6 +370,23 @@
     badgeEl.textContent = "已联通 · " + found.label;
     badgeEl.className = "badge ok";
     if (updatedAt) metaEl.textContent = "路由更新：" + updatedAt + " · 当前线路：" + found.label;
+    const aiTarget = normOrigin(activeOrigin) + "/points/ai.html";
+    if (btnAi) { btnAi.href = aiTarget; btnAi.style.display = "inline-block"; }
+    if (goAiMode) {
+      btnLan.href = "http://192.168.1.138:8088/ai.html";
+      if (installMode) {
+        installTip.style.display = "block";
+        btnGo.href = aiTarget;
+        btnGo.textContent = "立即进入学习 AI 运维官";
+        if (btnAi) btnAi.style.display = "none";
+        statusEl.textContent = "通道已联通！先添加到主屏幕，再点击下方进入学习 AI 运维官：";
+        btnsEl.style.display = "flex";
+      } else {
+        statusEl.textContent = "已联通，正在进入学习 AI 运维官...";
+        location.replace(aiTarget);
+      }
+      return;
+    }
 
     const creds = loadCreds();
     if (creds) {
