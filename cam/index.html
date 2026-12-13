@@ -189,9 +189,9 @@
   .db-split-badges { display: none; position: absolute; inset: 0; z-index: 19; pointer-events: none; }
   .player-wrap.doorbell-split .db-split-badges { display: block; }
   .db-lens-pill {
-    pointer-events: auto; position: absolute; left: 10px;
+    pointer-events: auto; position: absolute; right: 10px; left: auto;
     background: rgba(8,15,28,0.72); border: 1px solid rgba(56,189,248,0.45); color: #e0f2fe;
-    padding: 4px 10px; border-radius: 99px; font-size: 11px; font-weight: 700; cursor: pointer;
+    padding: 3px 9px; border-radius: 99px; font-size: 11px; font-weight: 700; cursor: pointer;
     backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px);
   }
   #dbPillTop { top: 10px; }
@@ -357,8 +357,19 @@
   .hud-top::-webkit-scrollbar { display: none; }
   .player-wrap.fs-active .hud-top { display: flex; }
   .hud-bottom {
-    margin-top: auto; background: linear-gradient(0deg, rgba(0,0,0,0.84) 0%, rgba(0,0,0,0) 100%);
-    padding: 16px 12px 10px 12px; flex-wrap: wrap;
+    margin-top: auto; background: linear-gradient(0deg, rgba(0,0,0,0.88) 0%, rgba(0,0,0,0) 100%);
+    padding: 14px 10px 8px 10px; flex-wrap: wrap; row-gap: 6px;
+  }
+  .player-wrap:not(.fs-active) .hud-seek-wrap {
+    flex: 1 0 100%; order: -1; margin: 0 0 2px 0; min-width: 0; gap: 5px;
+  }
+  .player-wrap:not(.fs-active) .hud-seek-wrap .hud-pill { padding: 3px 6px; font-size: 10.5px; }
+  .player-wrap:not(.fs-active) .hud-time { font-size: 10.5px; }
+  .player-wrap:not(.fs-active) #hudSpdBtn { display: none; }
+  #exactTimeInput {
+    background: rgba(15,23,42,0.85); color: #e2e8f0; border: 1px solid var(--border);
+    border-radius: 99px; padding: 3px 8px; font-size: 11.5px; font-weight: 700;
+    color-scheme: dark; max-width: 92px; height: 26px; font-variant-numeric: tabular-nums;
   }
   .player-wrap.fs-active .hud-bottom {
     padding: 16px max(var(--fs-side-pad), env(safe-area-inset-left), env(safe-area-inset-right)) max(14px, env(safe-area-inset-bottom)) max(var(--fs-side-pad), env(safe-area-inset-left), env(safe-area-inset-right));
@@ -942,7 +953,7 @@
     <div class="video-stage" id="videoStage">
       <img id="livePosterOverlay" alt="" style="position:absolute;inset:0;width:100%;height:100%;object-fit:contain;z-index:3;pointer-events:none;display:none;background:#000;transition:opacity 0.2s ease;">
       <video id="videoA" autoplay muted playsinline webkit-playsinline style="z-index:2;opacity:1;"></video>
-      <video id="videoB" muted playsinline webkit-playsinline style="z-index:1;opacity:0;pointer-events:none;"></video>
+      <video id="videoB" autoplay muted playsinline webkit-playsinline style="z-index:1;opacity:0;pointer-events:none;"></video>
       <canvas id="aiBoxCanvas"></canvas>
     </div>
     <div class="ai-live-status-chip" id="aiLiveStatusChip">👤 检测到人员</div>
@@ -1024,7 +1035,7 @@
     </div>
     <div class="ai-toolbar">
       <select class="ai-date-sel" id="aiDateSelect" onchange="loadAiEvents(true)"></select>
-      <input class="ai-search-inp" id="aiSearchInput" type="search" placeholder="🔍 搜索说话内容或时间（如：快递、回家）..." oninput="debouncedAiSearch()">
+      <input class="ai-search-inp" id="aiSearchInput" type="search" placeholder="🔍 搜索说话内容 / 时间" oninput="debouncedAiSearch()">
     </div>
     <div class="ai-filter-row">
       <button class="ai-f-chip active" id="aiFiltAll" onclick="setAiEventFilter('all')">全部 (0)</button>
@@ -1089,7 +1100,7 @@
         <button class="f-pill" style="padding:3px 8px;" onclick="jumpRecentEvent(-1, false)">⏮ 上一动静</button>
         <button class="f-pill" style="padding:3px 8px;border-color:rgba(245,158,11,0.6);color:#fbbf24;" onclick="jumpRecentEvent(-1, true)">🔊 最近人声</button>
         <button class="f-pill" id="returnLivePill" style="display:none;padding:3px 9px;background:rgba(239,68,68,0.22);border-color:#ef4444;color:#fca5a5;" onclick="syncToLiveEdge()">🔴 回直播</button>
-        <input type="time" id="exactTimeInput" step="1" onchange="jumpToExactInput()" style="padding:3px 6px;font-size:12px;">
+        <input type="time" id="exactTimeInput" onchange="jumpToExactInput()" title="跳转指定时间">
       </div>
     </div>
     <div class="ruler-box" id="recentHeatmap">
@@ -1232,7 +1243,7 @@ const CAMS_2K = ['客厅_小米摄像机2K', '餐厅_小米摄像机2K'];
 const IS_CLOUD_SHELL = window.location.hostname.endsWith('github.io');
 const IS_MOBILE = /iPhone|iPad|iPod|Android/i.test(navigator.userAgent);
 const EMBEDDED_TUNNEL = 'https://starhome73.cpolar.top';
-const EMBEDDED_IPV6 = 'http://[240e:363:3d28:bb00:655b:a90c:3b6a:df14]:47822';
+const EMBEDDED_IPV6 = 'http://[240e:363:3d28:bb00:a57c:d590:4212:24fb]:47822';
 const EMBEDDED_TAILSCALE = 'https://home-2k-nvr.tail9aab94.ts.net';
 const NTFY_TOPIC = 'xia_mihome_2k_nvr_dd39c79a';
 const _cachedApiBase = localStorage.getItem('nvr_api_base') || '';
@@ -2185,52 +2196,80 @@ function ensureHlsScriptLoaded() {
   return hlsScriptLoading;
 }
 
-function attachHlsToVideo(vid, hlsUrl, isBackgroundPreload, onReadyCb) {
+function attachHlsToVideo(vid, hlsUrl, isBackgroundPreload, onReadyCb, isDualCompanion) {
   vid.onended = null;
   vid.onloadedmetadata = null;
+  vid._hlsUrl = hlsUrl;
   clearTimeout(vid._iosStallTid);
+  clearTimeout(vid._dualRetryTid);
   const fireReady = () => {
     clearTimeout(vid._iosStallTid);
-    if (!isBackgroundPreload) syncLivePosterOverlay();
+    clearTimeout(vid._dualRetryTid);
+    vid._dualRetryCount = 0;
+    if (!isBackgroundPreload && !isDualCompanion) syncLivePosterOverlay();
     if (onReadyCb) { const cb = onReadyCb; onReadyCb = null; cb(); }
   };
   vid.onloadeddata = fireReady;
   vid.onplaying = fireReady;
-  vid.ontimeupdate = () => { if (!isBackgroundPreload && vid.videoWidth > 0) syncLivePosterOverlay(); };
+  vid.ontimeupdate = () => { if (!isBackgroundPreload && !isDualCompanion && vid.videoWidth > 0) syncLivePosterOverlay(); };
 
   const isAppleNative = (/iPhone|iPad|iPod|Macintosh/i.test(navigator.userAgent) && !/Chrome|CriOS|Edg/i.test(navigator.userAgent))
     || (IS_MOBILE && Boolean(vid.canPlayType('application/vnd.apple.mpegurl')));
 
   if (isAppleNative) {
-    vid.onerror = () => { if (!isBackgroundPreload) discoverApiBase(false); };
+    const scheduleNativeRetry = (delayMs) => {
+      clearTimeout(vid._iosStallTid);
+      vid._iosStallTid = setTimeout(() => {
+        const stillRelevant = isLiveMode && (vid === activeVid || (isDualMode && isDualCompanion && vid === standbyVid));
+        if (!stillRelevant || (vid.readyState >= 2 && vid.videoWidth > 0 && !vid.paused)) return;
+        vid._dualRetryCount = (vid._dualRetryCount || 0) + 1;
+        if (isDualCompanion) {
+          vid.muted = !(soundUnlocked && dualAudioIdx === 1);
+          vid.src = hlsUrl + (hlsUrl.includes('?') ? '&' : '?') + 'retry=' + Date.now();
+          try { vid.load(); } catch (e) {}
+          vid.play().catch(() => { vid.muted = true; vid.play().catch(() => {}); });
+          if (vid._dualRetryCount < 4) scheduleNativeRetry(5500);
+          return;
+        }
+        ensureHlsScriptLoaded().then(() => {
+          if (!isLiveMode || vid !== activeVid || (vid.readyState >= 2 && vid.videoWidth > 0)) return;
+          if (window.Hls && Hls.isSupported()) {
+            vid.removeAttribute('src');
+            try { vid.load(); } catch (e) {}
+            const created = new Hls({ enableWorker: true, lowLatencyMode: false, maxBufferLength: 8 });
+            created.loadSource(hlsUrl);
+            created.attachMedia(vid);
+            created.on(Hls.Events.MANIFEST_PARSED, () => { tryPlayVideo(vid); fireReady(); });
+            activeHls = created;
+          } else {
+            vid.src = hlsUrl + (hlsUrl.includes('?') ? '&' : '?') + 'retry=' + Date.now();
+            try { vid.load(); } catch (e) {}
+            tryPlayVideo(vid);
+          }
+        });
+      }, delayMs);
+    };
+    vid.onerror = () => {
+      if (isDualCompanion && isDualMode && isLiveMode) {
+        scheduleNativeRetry(1800);
+      } else if (!isBackgroundPreload) {
+        discoverApiBase(false);
+        scheduleNativeRetry(2500);
+      }
+    };
     vid.oncanplay = fireReady;
     vid.src = hlsUrl + (hlsUrl.includes('?') ? '&' : '?') + 't=' + Date.now();
     try { vid.load(); } catch (e) {}
-    if (isBackgroundPreload) {
+    if (isDualCompanion) {
+      vid.muted = !(soundUnlocked && dualAudioIdx === 1);
+      vid.play().catch(() => { vid.muted = true; vid.play().catch(() => {}); });
+      scheduleNativeRetry(5000);
+    } else if (isBackgroundPreload) {
       vid.muted = true;
       vid.play().catch(() => {});
     } else {
       tryPlayVideo(vid);
-      vid._iosStallTid = setTimeout(() => {
-        if (isLiveMode && vid === activeVid && (vid.readyState < 2 || !vid.videoWidth)) {
-          ensureHlsScriptLoaded().then(() => {
-            if (!isLiveMode || vid !== activeVid || (vid.readyState >= 2 && vid.videoWidth > 0)) return;
-            if (window.Hls && Hls.isSupported()) {
-              vid.removeAttribute('src');
-              try { vid.load(); } catch (e) {}
-              const created = new Hls({ enableWorker: true, lowLatencyMode: false, maxBufferLength: 8 });
-              created.loadSource(hlsUrl);
-              created.attachMedia(vid);
-              created.on(Hls.Events.MANIFEST_PARSED, () => { tryPlayVideo(vid); fireReady(); });
-              activeHls = created;
-            } else {
-              vid.src = hlsUrl + (hlsUrl.includes('?') ? '&' : '?') + 'retry=' + Date.now();
-              try { vid.load(); } catch (e) {}
-              tryPlayVideo(vid);
-            }
-          });
-        }
-      }, 6500);
+      scheduleNativeRetry(6000);
     }
     return null;
   }
@@ -2733,15 +2772,24 @@ function selectDualLive(isAutoBoot) {
   isLiveMode = true;
   curSegIndex = -1;
   const badge = document.getElementById('modeBadge');
-  badge.textContent = '🏠 双摄2K';
+  badge.textContent = isEffectiveFastStream() ? '🏠 双摄720P' : '🏠 双摄2K';
   badge.style.background = '#ef4444';
   if (currentTab === 'ai') loadAiEvents(false);
   if (IS_CLOUD_SHELL && !API_BASE) { syncHudControls(); return; }
   applyInstantPoster(vA, '客厅_小米摄像机2K');
   applyInstantPoster(vB, '餐厅_小米摄像机2K');
   const hlsPref = getHlsPrefix();
-  activeHls = attachHlsToVideo(vA, `${API_BASE}/${hlsPref}/${encodeURIComponent('客厅_小米摄像机2K')}/live.m3u8`, false);
-  standbyHls = attachHlsToVideo(vB, `${API_BASE}/${hlsPref}/${encodeURIComponent('餐厅_小米摄像机2K')}/live.m3u8`, true);
+  const urlA = `${API_BASE}/${hlsPref}/${encodeURIComponent('客厅_小米摄像机2K')}/live.m3u8`;
+  const urlB = `${API_BASE}/${hlsPref}/${encodeURIComponent('餐厅_小米摄像机2K')}/live.m3u8`;
+  activeHls = attachHlsToVideo(vA, urlA, false, null, false);
+  clearTimeout(window._dualAttachBTid);
+  // Stagger vB attach by 320ms so iOS Safari does not collide both HLS manifests/decoders at t=0ms
+  window._dualAttachBTid = setTimeout(() => {
+    if (!isDualMode || !isLiveMode) return;
+    if (standbyHls) { try { standbyHls.destroy(); } catch (e) {} standbyHls = null; }
+    standbyHls = attachHlsToVideo(vB, urlB, false, null, true);
+    switchDualAudio(dualAudioIdx, true);
+  }, 320);
   switchDualAudio(dualAudioIdx, true);
   syncHudControls();
 }
@@ -2772,7 +2820,23 @@ async function fetchState() {
 
 function getCamSegs() {
   if (!stateData || !stateData.staging || !stateData.staging[currentCam]) return [];
-  return stateData.staging[currentCam];
+  const base = stateData.staging[currentCam];
+  if (!isDualMode) return base;
+  const dine = stateData.staging['餐厅_小米摄像机2K'] || [];
+  if (!dine.length) return base;
+  return base.map(s => {
+    let hs = Boolean(s.has_sound);
+    let hm = Boolean(s.has_motion);
+    for (let i = 0; i < dine.length; i++) {
+      const d = dine[i];
+      if (d.end_sec >= s.start_sec && d.start_sec <= s.end_sec) {
+        if (d.has_sound) hs = true;
+        if (d.has_motion) hm = true;
+        if (hs && hm) break;
+      }
+    }
+    return Object.assign({}, s, { has_sound: hs, has_motion: hm });
+  });
 }
 
 function toggleRecentActFilter() {
@@ -2913,9 +2977,15 @@ function renderTimeline() {
   const grid = document.getElementById('minuteGrid');
   const bLabel = stateData ? stateData.current_block_label : '';
   const actCount = segs.filter(s => s.has_sound || s.has_motion).length;
-  document.getElementById('blockTitle').textContent = `🕒 近 2 小时丝滑刻度尺 (${bLabel}) — 动静 ${actCount} 段`;
+  const scopeTag = isDualMode ? '客厅+餐厅' : currentCam.replace('_小米摄像机2K', '').replace('_小米智能门铃4Pro', '门铃');
+  document.getElementById('blockTitle').textContent = `🕒 近 2 小时刻度尺 (${scopeTag} ${bLabel}) · 动静 ${actCount} 段`;
   const fBtn = document.getElementById('recentActFilterBtn');
   if (fBtn) fBtn.textContent = recentOnlyActive ? `🔥 显示全部 (${segs.length})` : `🔥 仅看有动静 (${actCount})`;
+
+  const inp = document.getElementById('exactTimeInput');
+  if (inp && !inp.value && segs.length > 0) {
+    inp.value = (segs[segs.length - 1].start_hms || '').slice(0, 5);
+  }
 
   const curPlaySec = (!isLiveMode && curSegIndex >= 0 && segs[curSegIndex])
     ? (segs[curSegIndex].start_sec + (activeVid.currentTime || 0))
@@ -2923,8 +2993,9 @@ function renderTimeline() {
   drawTimeRuler(segs, curPlaySec);
 
   grid.innerHTML = '';
-  segs.forEach((s, idx) => {
-    if (recentOnlyActive && !s.has_sound && !s.has_motion) return;
+  for (let idx = segs.length - 1; idx >= 0; idx--) {
+    const s = segs[idx];
+    if (recentOnlyActive && !s.has_sound && !s.has_motion) continue;
     const btn = document.createElement('button');
     let cls = 'm-chip';
     if (s.has_sound) cls += ' has-snd';
@@ -2938,7 +3009,7 @@ function renderTimeline() {
       playSegmentAt(idx, 0);
     };
     grid.appendChild(btn);
-  });
+  }
 }
 
 function playSegmentAt(idx, offsetSec) {
@@ -3042,6 +3113,19 @@ function syncToLiveEdge() {
     const edge = activeVid.seekable.end(activeVid.seekable.length - 1);
     if (edge > 2.0) activeVid.currentTime = Math.max(0, edge - 1.3);
     activeVid.playbackRate = 1.0;
+    if (activeVid.paused) activeVid.play().catch(() => {});
+    if (isDualMode && standbyVid) {
+      if (standbyVid.readyState >= 2 && standbyVid.videoWidth > 0 && standbyVid.seekable && standbyVid.seekable.length > 0) {
+        const edgeB = standbyVid.seekable.end(standbyVid.seekable.length - 1);
+        if (edgeB > 2.0) standbyVid.currentTime = Math.max(0, edgeB - 1.3);
+        standbyVid.playbackRate = 1.0;
+        if (standbyVid.paused) standbyVid.play().catch(() => { standbyVid.muted = true; standbyVid.play().catch(() => {}); });
+      } else {
+        if (standbyHls) { try { standbyHls.destroy(); } catch (e) {} standbyHls = null; }
+        const hlsPref = getHlsPrefix();
+        standbyHls = attachHlsToVideo(standbyVid, `${API_BASE}/${hlsPref}/${encodeURIComponent('餐厅_小米摄像机2K')}/live.m3u8`, false, null, true);
+      }
+    }
     showLoadingToast('⚡ 已对齐最新实时帧', 1300);
   } else {
     startLiveMode();
@@ -3772,12 +3856,7 @@ function playCloudFile(f, offsetSec) {
     syncDualCompanionCloud(f, currentCloudOffset);
   }
   renderCloudFiles();
-  setTimeout(() => {
-    const activeChip = document.querySelector('#cloudFileGrid .cloud-playing');
-    if (activeChip && activeChip.scrollIntoView) {
-      activeChip.scrollIntoView({ block: 'nearest' });
-    }
-  }, 30);
+  // Keep viewport anchored on the video player when switching to Cloud tab (do not scroll page down)
 
   const m = f.name.match(/^(\d{2})时00分-(\d{2})时00分/);
   const intraBox = document.getElementById('intra2hBox');
@@ -4789,6 +4868,30 @@ setInterval(() => {
     stallCount = 0;
   }
   lastWatchdogTime = ct;
+
+  // Dual-mode companion (餐厅) independent blackout / freeze watchdog
+  if (isDualMode && isLiveMode && _dualFocusSingleIdx < 0 && standbyVid) {
+    const vB = standbyVid;
+    const ctB = vB.currentTime || 0;
+    const blackOrStuck = (vB.readyState < 2 || !vB.videoWidth || (ctB > 0.2 && Math.abs(ctB - (vB._lastWdCt || 0)) < 0.01));
+    if (!activeVid.paused && vB.paused && vB.readyState >= 2) {
+      vB.play().catch(() => { vB.muted = true; vB.play().catch(() => {}); });
+    }
+    if (sinceStartMs > 9000 && !activeVid.paused && blackOrStuck) {
+      vB._wdStall = (vB._wdStall || 0) + 1;
+      if (vB._wdStall >= 8) {
+        vB._wdStall = 0;
+        if (standbyHls) { try { standbyHls.destroy(); } catch (e) {} standbyHls = null; }
+        const hlsPref = getHlsPrefix();
+        const urlB = `${API_BASE}/${hlsPref}/${encodeURIComponent('餐厅_小米摄像机2K')}/live.m3u8`;
+        applyInstantPoster(vB, '餐厅_小米摄像机2K');
+        standbyHls = attachHlsToVideo(vB, urlB, false, null, true);
+      }
+    } else {
+      vB._wdStall = 0;
+    }
+    vB._lastWdCt = ctB;
+  }
 }, 1000);
 
 // === Smart iPhone Landscape Fullscreen, Swipe-to-Switch, Fit/Fill & Pinch-Zoom Engine (v12) ===
@@ -4928,9 +5031,10 @@ function syncHudControls() {
   }
   const inDualFocus = isDualMode && _dualFocusSingleIdx >= 0;
   if (fsBtn) fsBtn.textContent = isSmartFs ? (inDualFocus ? '← 返回双摄' : '⤡ 退出') : (isDualMode ? '⛶ 双摄全屏' : '⛶ 全屏');
+  const qShort = isEffectiveFastStream() ? '720P' : '2K';
   const shortCam = inDualFocus
-    ? (_dualFocusSingleIdx === 0 ? '客厅 2K · 单摄全屏' : '餐厅 2K · 单摄全屏')
-    : (isDualMode ? '全屋双摄 2K' : currentCam.replace('_小米摄像机2K', ' 2K').replace('_小米智能门铃4Pro', '门铃'));
+    ? (_dualFocusSingleIdx === 0 ? `客厅 ${qShort} · 单摄全屏` : `餐厅 ${qShort} · 单摄全屏`)
+    : (isDualMode ? `全屋双摄 ${qShort}` : currentCam.replace('_小米摄像机2K', ` ${qShort}`).replace('_小米智能门铃4Pro', '门铃'));
   if (modeLbl) {
     if (isLiveMode && currentCam !== '大门_小米智能门铃4Pro') {
       modeLbl.textContent = `🔴 ${shortCam}`;
