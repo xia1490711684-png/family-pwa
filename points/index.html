@@ -4,7 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="theme-color" content="#f3f6fb">
 <meta name="apple-mobile-web-app-title" content="家庭积分">
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
@@ -18,8 +19,8 @@
   body {
     margin: 0;
     min-height: 100dvh;
-    background: linear-gradient(160deg, #0f172a 0%, #1a365d 55%, #1e3a5f 100%);
-    color: #f1f5f9;
+    background: #f3f6fb;
+    color: #0f172a;
     font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Helvetica Neue", sans-serif;
     display: flex;
     align-items: center;
@@ -29,12 +30,12 @@
   .card {
     width: 100%;
     max-width: 420px;
-    background: rgba(15, 23, 42, 0.88);
-    border: 1px solid rgba(148, 163, 184, 0.22);
+    background: #ffffff;
+    border: 1px solid rgba(15, 23, 42, 0.08);
     border-radius: 22px;
     padding: 26px 20px;
     text-align: center;
-    box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45);
+    box-shadow: 0 14px 36px rgba(15, 23, 42, 0.08);
     backdrop-filter: blur(12px);
   }
   .icon-wrap {
@@ -63,7 +64,7 @@
     border-color: rgba(248, 113, 113, 0.32);
   }
   h1 { margin: 0 0 8px; font-size: 22px; font-weight: 700; }
-  .status { margin: 0 0 16px; font-size: 13px; color: #cbd5e1; line-height: 1.55; word-break: break-all; }
+  .status { margin: 0 0 16px; font-size: 13px; color: #64748b; line-height: 1.55; word-break: break-all; }
   .spinner {
     width: 30px; height: 30px; margin: 0 auto 14px;
     border: 3px solid rgba(253, 224, 71, 0.22); border-top-color: #fde047;
@@ -104,7 +105,7 @@
   .btn-half { flex: 1 1 45%; font-size: 14px; padding: 11px 10px; }
   .btn-primary { background: linear-gradient(135deg, #0284c7, #2563eb); color: #fff; }
   .btn-success { background: linear-gradient(135deg, #16a34a, #22c55e); color: #fff; }
-  .btn-secondary { background: #1e293b; color: #cbd5e1; border: 1px solid #334155; }
+  .btn-secondary { background: #1e293b; color: #64748b; border: 1px solid #334155; }
   .meta { margin-top: 14px; font-size: 11px; color: #94a3b8; line-height: 1.5; }
   .reset-link {
     display: inline-block; margin-top: 10px; font-size: 12px;
@@ -149,6 +150,7 @@
   const NTFY_TOPIC = "xia_mihome_2k_nvr_dd39c79a";
   const LS_CREDS = "fp_pwa_creds_v1";
   const LS_LAST_ORIGIN = "fp_pwa_last_origin_v1";
+  const FIXED_PRO_ORIGIN = "https://starhome73.cpolar.top";
   const LAN_FALLBACK = "http://192.168.1.138:8088/";
 
   const badgeEl = document.getElementById("badge");
@@ -331,23 +333,28 @@
   pinInput.addEventListener("keydown", (e) => { if (e.key === "Enter") doPinUnlock(); });
 
   async function boot() {
-    const results = await Promise.allSettled([fetchNtfyEndpoints(), fetchRepoEndpoints()]);
-    const epList = [];
-    for (const r of results) {
-      if (r.status === "fulfilled" && r.value) epList.push(r.value);
-    }
-    const cands = collectCandidates(epList);
-    let updatedAt = "";
-    for (const it of epList) {
-      if (it.ep && it.ep.updated) { updatedAt = it.ep.updated; break; }
-    }
-
+    statusEl.textContent = "正在直连家中固定通道...";
     let found = null;
-    for (const cand of cands) {
-      statusEl.textContent = "正在验证 " + cand.label + "...";
-      if (await probePointsHealth(cand.origin)) {
-        found = cand;
-        break;
+    let updatedAt = "";
+    if (await probePointsHealth(FIXED_PRO_ORIGIN)) {
+      found = { origin: FIXED_PRO_ORIGIN, label: "国内固定直连" };
+    }
+    if (!found) {
+      const results = await Promise.allSettled([fetchNtfyEndpoints(), fetchRepoEndpoints()]);
+      const epList = [];
+      for (const r of results) {
+        if (r.status === "fulfilled" && r.value) epList.push(r.value);
+      }
+      const cands = collectCandidates(epList);
+      for (const it of epList) {
+        if (it.ep && it.ep.updated) { updatedAt = it.ep.updated; break; }
+      }
+      for (const cand of cands) {
+        statusEl.textContent = "正在验证 " + cand.label + "...";
+        if (await probePointsHealth(cand.origin)) {
+          found = cand;
+          break;
+        }
       }
     }
 
