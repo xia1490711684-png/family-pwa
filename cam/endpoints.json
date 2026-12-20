@@ -4,13 +4,13 @@
   "lan_wifi": "http://192.168.1.138:15443",
   "lan_hotspot": "http://192.168.137.1:15443",
   "lan_gateway": "http://1999.config.com:15443",
-  "ipv6_direct": "http://[240e:363:3d4b:f700:2d0b:d1fb:fb8:239c]:47822",
+  "ipv6_direct": "http://[240e:363:3d4b:f700:b801:cc22:d396:96ea]:47822",
   "permanent_pwa": "https://xia1490711684-png.github.io/family-pwa/cam/",
-  "updated": "2026-12-20 19:09:40",
-  "tunnel_cf": "https://yen-writer-struct-emma.trycloudflare.com",
+  "updated": "2026-12-20 20:27:30",
+  "tunnel_cf": "https://marilyn-findings-trailers-titles.trycloudflare.com",
   "tunnel_cpolar": "https://starhome73.cpolar.top",
   "china_direct": true,
   "gw_wan_ipv6_15443": "http://[240e:360:3c06:485f:3a9e:80ff:feda:67e7]:15443",
   "cn_ipv4_direct": "http://117.65.158.248:15443",
-  "cn_ipv6_15443": "http://[240e:363:3d4b:f700:2d0b:d1fb:fb8:239c]:15443"
+  "cn_ipv6_15443": "http://[240e:363:3d4b:f700:b801:cc22:d396:96ea]:15443"
 }
