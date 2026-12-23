@@ -227,10 +227,11 @@
 
   /* Mi-Home-Pro Precision Touch Scrubbable Time Ruler */
   .ruler-box {
-    position: relative; width: 100%; height: 42px; background: #08101e; border-radius: 9px;
-    border: 1px solid rgba(56,189,248,0.26); overflow: visible; margin: 4px 0 6px 0;
-    touch-action: none; user-select: none; -webkit-user-select: none; cursor: ew-resize;
+    position: relative; width: 100%; height: 48px; background: #08101e; border-radius: 10px;
+    border: 1px solid rgba(56,189,248,0.32); overflow: visible; margin: 5px 0 7px 0;
+    touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; cursor: ew-resize;
   }
+  .ruler-box.is-scrubbing { border-color: rgba(251,191,36,0.85); box-shadow: 0 0 0 2px rgba(251,191,36,0.25); }
   .ruler-canvas { width: 100%; height: 100%; display: block; border-radius: 8px; }
   .scrub-thumb-float {
     position: absolute; bottom: 50px; transform: translateX(-50%); width: 148px;
@@ -244,8 +245,14 @@
     white-space: nowrap; font-variant-numeric: tabular-nums; background: rgba(15,23,42,0.95);
   }
   .ruler-playhead {
-    position: absolute; top: 0; bottom: 0; width: 2px; background: #ef4444; left: 100%;
-    box-shadow: 0 0 8px rgba(239,68,68,0.9); pointer-events: none; transform: translateX(-1px);
+    position: absolute; top: -3px; bottom: -3px; width: 3px; background: #ef4444; left: 100%;
+    box-shadow: 0 0 10px rgba(239,68,68,0.95); pointer-events: none; transform: translateX(-1.5px);
+    border-radius: 2px; will-change: left;
+  }
+  .ruler-playhead::before {
+    content: ''; position: absolute; top: -4px; left: 50%; transform: translateX(-50%);
+    width: 11px; height: 11px; border-radius: 50%; background: #fff; border: 2.5px solid #ef4444;
+    box-shadow: 0 1px 6px rgba(0,0,0,0.65);
   }
   .ruler-bubble {
     position: absolute; top: 3px; transform: translateX(-50%); background: rgba(239,68,68,0.95);
@@ -390,31 +397,35 @@
   .btn-unmute { display: none !important; }
   .hud-seek-wrap { display: none; align-items: center; gap: 7px; flex: 1; min-width: 150px; margin: 0 4px; }
   .hud-track-box {
-    position: relative; flex: 1; height: 24px; display: flex; align-items: center; min-width: 90px;
+    position: relative; flex: 1; height: 40px; display: flex; align-items: center; min-width: 96px;
+    touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; cursor: pointer;
   }
   .hud-track-canvas {
-    position: absolute; left: 0; right: 0; top: 5px; width: 100%; height: 14px;
-    border-radius: 7px; background: rgba(15,23,42,0.85);
-    border: 1px solid rgba(148,163,184,0.32); pointer-events: none; z-index: 1;
+    position: absolute; left: 0; right: 0; top: 13px; width: 100%; height: 14px;
+    border-radius: 7px; background: rgba(15,23,42,0.88);
+    border: 1px solid rgba(148,163,184,0.36); pointer-events: none; z-index: 1;
+  }
+  .hud-track-box.is-scrubbing .hud-track-canvas {
+    border-color: rgba(251,191,36,0.85); box-shadow: 0 0 8px rgba(251,191,36,0.35);
   }
   .hud-seek-wrap input[type=range] {
-    position: relative; z-index: 3; width: 100%; flex: 1; height: 24px; margin: 0;
-    -webkit-appearance: none; appearance: none; background: transparent; cursor: pointer;
+    position: relative; z-index: 3; width: 100%; flex: 1; height: 40px; margin: 0;
+    -webkit-appearance: none; appearance: none; background: transparent; pointer-events: none;
   }
   .hud-seek-wrap input[type=range]::-webkit-slider-runnable-track { height: 14px; background: transparent; border: none; }
   .hud-seek-wrap input[type=range]::-webkit-slider-thumb {
-    -webkit-appearance: none; appearance: none; width: 14px; height: 20px; border-radius: 5px;
-    background: #ffffff; border: 2px solid #ef4444; box-shadow: 0 0 8px rgba(239,68,68,0.9); margin-top: -3px;
+    -webkit-appearance: none; appearance: none; width: 18px; height: 24px; border-radius: 7px;
+    background: #ffffff; border: 2.5px solid #ef4444; box-shadow: 0 0 10px rgba(239,68,68,0.95); margin-top: -5px;
   }
   .hud-seek-wrap input[type=range]::-moz-range-track { height: 14px; background: transparent; border: none; }
   .hud-seek-wrap input[type=range]::-moz-range-thumb {
     width: 14px; height: 20px; border-radius: 5px; background: #ffffff; border: 2px solid #ef4444;
   }
   .hud-scrub-tip {
-    position: absolute; bottom: 27px; transform: translateX(-50%); background: rgba(15,23,42,0.95);
-    border: 1px solid rgba(251,191,36,0.7); color: #fef3c7; font-size: 11px; font-weight: 800;
-    padding: 2px 8px; border-radius: 99px; white-space: nowrap; pointer-events: none; display: none; z-index: 10;
-    font-variant-numeric: tabular-nums;
+    position: absolute; bottom: 44px; transform: translateX(-50%); background: rgba(15,23,42,0.97);
+    border: 1.5px solid rgba(251,191,36,0.85); color: #fef3c7; font-size: 12px; font-weight: 800;
+    padding: 4px 10px; border-radius: 99px; white-space: nowrap; pointer-events: none; display: none; z-index: 20;
+    font-variant-numeric: tabular-nums; box-shadow: 0 4px 14px rgba(0,0,0,0.65);
   }
   .hud-time { font-size: 11.5px; color: #e2e8f0; font-variant-numeric: tabular-nums; white-space: nowrap; }
   .hud-live-tag { font-size: 12px; font-weight: 700; color: #f8fafc; text-shadow: 0 1px 3px rgba(0,0,0,0.85); white-space: nowrap; }
@@ -1245,9 +1256,9 @@ if ('serviceWorker' in navigator) {
 const CAMS_2K = ['客厅_小米摄像机2K', '餐厅_小米摄像机2K'];
 const IS_CLOUD_SHELL = window.location.hostname.endsWith('github.io');
 const IS_MOBILE = /iPhone|iPad|iPod|Android/i.test(navigator.userAgent);
-const EMBEDDED_TUNNEL = 'https://starhome73.cpolar.top';
-const EMBEDDED_IPV6 = 'http://[240e:363:3d4b:f700:f154:86e4:1ee3:946]:47822';
-const EMBEDDED_TAILSCALE = 'https://home-2k-nvr.tail9aab94.ts.net';
+const EMBEDDED_TUNNEL = '__EMBEDDED_TUNNEL__';
+const EMBEDDED_IPV6 = '__EMBEDDED_IPV6__';
+const EMBEDDED_TAILSCALE = '__EMBEDDED_TAILSCALE__';
 const NTFY_TOPIC = 'xia_mihome_2k_nvr_dd39c79a';
 const _cachedApiBase = localStorage.getItem('nvr_api_base') || '';
 const _embTunnel = (EMBEDDED_TUNNEL && !EMBEDDED_TUNNEL.startsWith('__')) ? EMBEDDED_TUNNEL : '';
@@ -2864,17 +2875,24 @@ function drawTimeRuler(segs, currentSecVal) {
   const head = document.getElementById('rulerPlayhead');
   if (!box) return;
   let dragging = false;
+  let activePid = null;
   let pendingSec = null;
+  let lastX = 0;
+  let startY = 0;
+  let curRatio = 0;
+  let rafId = 0;
+  let latestClientX = 0;
+  let latestClientY = 0;
 
-  function secFromClientX(clientX) {
+  function renderAtRatio(ratio, fineLabel) {
     const segs = getCamSegs();
     if (!segs.length) return null;
     const rect = box.getBoundingClientRect();
-    const ratio = Math.max(0, Math.min(1, (clientX - rect.left) / Math.max(1, rect.width)));
+    const r = Math.max(0, Math.min(1, ratio));
     const minSec = segs[0].start_sec;
     const maxSec = Math.max(minSec + 60, segs[segs.length - 1].end_sec);
-    const sec = Math.round(minSec + ratio * (maxSec - minSec));
-    if (head) head.style.left = (ratio * 100).toFixed(2) + '%';
+    const sec = Math.round(minSec + r * (maxSec - minSec));
+    if (head) head.style.left = (r * 100).toFixed(3) + '%';
     const hh = String(Math.floor(sec / 3600)).padStart(2, '0');
     const mm = String(Math.floor((sec % 3600) / 60)).padStart(2, '0');
     const ss = String(sec % 60).padStart(2, '0');
@@ -2883,31 +2901,72 @@ function drawTimeRuler(segs, currentSecVal) {
     const rOff = hitSeg ? Math.max(0, Math.floor((sec - hitSeg.start_sec) / 3) * 3) : 0;
     const todayStr = (stateData && stateData.now) ? stateData.now.slice(0, 10) : '';
     const rUrl = hitSeg ? ((API_BASE || '') + `/api/scrub_thumb?mode=recent&cam=${encodeURIComponent(currentCam)}&date=${encodeURIComponent(todayStr)}&seg=${encodeURIComponent(hitSeg.name)}&offset=${rOff}`) : '';
-    updateScrubThumbCard('recentThumbFloat', 'recentThumbImg', 'recentThumbCap', ratio * rect.width, rect.width, `${hh}:${mm}:${ss}${rTag}`, rUrl, `r_${hitSeg ? hitSeg.name : ''}_${rOff}`);
+    const capTxt = `${hh}:${mm}:${ss}${fineLabel || rTag}`;
+    updateScrubThumbCard('recentThumbFloat', 'recentThumbImg', 'recentThumbCap', r * rect.width, rect.width, capTxt, rUrl, `r_${hitSeg ? hitSeg.name : ''}_${rOff}`);
     return sec;
   }
 
+  function applyMoveFrame() {
+    rafId = 0;
+    if (!dragging) return;
+    const rect = box.getBoundingClientRect();
+    const w = Math.max(1, rect.width);
+    const dy = Math.abs(latestClientY - startY);
+    let fineLabel = '';
+    if (dy > 70) {
+      curRatio = Math.max(0, Math.min(1, curRatio + ((latestClientX - lastX) / w) * 0.10));
+      fineLabel = ' · 🎯超精调';
+    } else if (dy > 28) {
+      curRatio = Math.max(0, Math.min(1, curRatio + ((latestClientX - lastX) / w) * 0.25));
+      fineLabel = ' · 🎯微调';
+    } else {
+      curRatio = Math.max(0, Math.min(1, (latestClientX - rect.left) / w));
+    }
+    lastX = latestClientX;
+    pendingSec = renderAtRatio(curRatio, fineLabel);
+  }
+
+  box.addEventListener('touchstart', e => { if (e.cancelable) e.preventDefault(); }, { passive: false });
+  box.addEventListener('touchmove', e => { if (dragging && e.cancelable) e.preventDefault(); }, { passive: false });
+
   box.addEventListener('pointerdown', e => {
+    if (e.button !== undefined && e.button !== 0 && e.pointerType === 'mouse') return;
+    if (e.cancelable) e.preventDefault();
     dragging = true;
+    activePid = e.pointerId;
+    hudScrubbing = true;
+    box.classList.add('is-scrubbing');
     try { box.setPointerCapture(e.pointerId); } catch (err) {}
-    pendingSec = secFromClientX(e.clientX);
+    const rect = box.getBoundingClientRect();
+    lastX = latestClientX = e.clientX;
+    startY = latestClientY = e.clientY;
+    curRatio = Math.max(0, Math.min(1, (e.clientX - rect.left) / Math.max(1, rect.width)));
+    pendingSec = renderAtRatio(curRatio, '');
   });
   box.addEventListener('pointermove', e => {
-    if (!dragging) return;
-    pendingSec = secFromClientX(e.clientX);
+    if (!dragging || (activePid !== null && e.pointerId !== activePid)) return;
+    if (e.cancelable) e.preventDefault();
+    latestClientX = e.clientX;
+    latestClientY = e.clientY;
+    if (!rafId) rafId = requestAnimationFrame(applyMoveFrame);
   });
-  function finishScrub() {
+  function finishScrub(commit) {
     if (!dragging) return;
     dragging = false;
+    activePid = null;
+    if (rafId) { cancelAnimationFrame(rafId); rafId = 0; }
+    box.classList.remove('is-scrubbing');
     if (bub) bub.style.display = 'none';
     hideScrubThumbCard('recentThumbFloat');
-    if (pendingSec !== null) {
-      onSliderScrub(pendingSec);
-      pendingSec = null;
+    const secToJump = pendingSec;
+    pendingSec = null;
+    if (commit && secToJump !== null) {
+      onSliderScrub(secToJump);
     }
+    setTimeout(() => { hudScrubbing = false; }, 200);
   }
-  box.addEventListener('pointerup', finishScrub);
-  box.addEventListener('pointercancel', finishScrub);
+  box.addEventListener('pointerup', () => finishScrub(true));
+  box.addEventListener('pointercancel', () => finishScrub(false));
 })();
 
 function renderTimeline() {
@@ -3002,7 +3061,16 @@ function playSegmentAt(idx, offsetSec) {
       discoverApiBase(false);
     }
   };
+  const _sameSegLoaded = (activeVid.getAttribute('data-seg-url') === segUrl && activeVid.readyState >= 1);
+  if (_sameSegLoaded) {
+    try { activeVid.currentTime = seekTarget; } catch (e) {}
+    activeVid.playbackRate = playbackRateVal;
+    tryPlayVideo(activeVid);
+    renderTimeline();
+    return;
+  }
   try { activeVid.pause(); } catch (e) {}
+  activeVid.setAttribute('data-seg-url', segUrl);
   activeVid.src = segUrl;
   activeVid.onloadedmetadata = () => {
     activeVid.onloadedmetadata = null;
@@ -4011,12 +4079,13 @@ function updateScrubThumbCard(floatId, imgId, capId, xPx, boxWidth, capText, thu
     _lastThumbKey = keyTag;
     clearTimeout(_thumbReqTid);
     _thumbReqTid = setTimeout(() => {
-      im.src = thumbUrl;
-    }, 65);
+      if (fl.style.display !== 'none') im.src = thumbUrl;
+    }, 180);
   }
 }
 function hideScrubThumbCard(floatId) {
   clearTimeout(_thumbReqTid);
+  _lastThumbKey = '';
   const fl = document.getElementById(floatId);
   if (fl) fl.style.display = 'none';
 }
@@ -4517,51 +4586,96 @@ function jumpCloudEvent(dir, onlySound) {
   const head = document.getElementById('cloudRulerPlayhead');
   if (!box) return;
   let dragging = false;
+  let activePid = null;
   let targetOff = null;
+  let lastX = 0;
+  let startY = 0;
+  let curRatio = 0;
+  let rafId = 0;
+  let latestClientX = 0;
+  let latestClientY = 0;
 
-  function updateFromX(clientX) {
+  function renderCloudRatio(ratio, fineLabel) {
     if (!currentCloudFile) return null;
     const rect = box.getBoundingClientRect();
-    const ratio = Math.max(0, Math.min(1, (clientX - rect.left) / Math.max(1, rect.width)));
+    const r = Math.max(0, Math.min(1, ratio));
     const span = getCloudSpanSec();
-    const offSec = Math.round(ratio * span);
-    if (head) head.style.left = (ratio * 100).toFixed(2) + '%';
+    const offSec = Math.round(r * span);
+    if (head) head.style.left = (r * 100).toFixed(3) + '%';
     const startH = parseCloudBlockStartHour(currentCloudFile);
     const evts = getCloudBlockEvents(currentCloudFile);
     const hit = findCloudEventAtOffset(evts, offSec);
     const tag = hit ? (hit.has_sound ? ' · 🔊人声' : (hit.strong_motion ? ' · 🏃活动' : '')) : '';
-    const capTxt = formatWallClockFromOffset(startH, offSec) + tag;
+    const capTxt = formatWallClockFromOffset(startH, offSec) + (fineLabel || tag);
     const selDate = (cloudData && cloudData.selected_date) || '';
     const qOff = Math.floor(offSec / 10) * 10;
     const tUrl = (API_BASE || '') + `/api/scrub_thumb?mode=cloud&cam=${encodeURIComponent(currentCam)}&date=${encodeURIComponent(selDate)}&file=${encodeURIComponent(currentCloudFile.name)}&offset=${qOff}`;
-    updateScrubThumbCard('cloudThumbFloat', 'cloudThumbImg', 'cloudThumbCap', ratio * rect.width, rect.width, capTxt, tUrl, `c_${currentCloudFile.name}_${qOff}`);
+    updateScrubThumbCard('cloudThumbFloat', 'cloudThumbImg', 'cloudThumbCap', r * rect.width, rect.width, capTxt, tUrl, `c_${currentCloudFile.name}_${qOff}`);
     return offSec;
   }
 
+  function applyCloudFrame() {
+    rafId = 0;
+    if (!dragging) return;
+    const rect = box.getBoundingClientRect();
+    const w = Math.max(1, rect.width);
+    const dy = Math.abs(latestClientY - startY);
+    let fineLabel = '';
+    if (dy > 70) {
+      curRatio = Math.max(0, Math.min(1, curRatio + ((latestClientX - lastX) / w) * 0.10));
+      fineLabel = ' · 🎯超精调';
+    } else if (dy > 28) {
+      curRatio = Math.max(0, Math.min(1, curRatio + ((latestClientX - lastX) / w) * 0.25));
+      fineLabel = ' · 🎯微调';
+    } else {
+      curRatio = Math.max(0, Math.min(1, (latestClientX - rect.left) / w));
+    }
+    lastX = latestClientX;
+    targetOff = renderCloudRatio(curRatio, fineLabel);
+  }
+
+  box.addEventListener('touchstart', e => { if (e.cancelable) e.preventDefault(); }, { passive: false });
+  box.addEventListener('touchmove', e => { if (dragging && e.cancelable) e.preventDefault(); }, { passive: false });
+
   box.addEventListener('pointerdown', e => {
+    if (e.button !== undefined && e.button !== 0 && e.pointerType === 'mouse') return;
+    if (e.cancelable) e.preventDefault();
     dragging = true;
+    activePid = e.pointerId;
     hudScrubbing = true;
+    box.classList.add('is-scrubbing');
     try { box.setPointerCapture(e.pointerId); } catch (err) {}
-    targetOff = updateFromX(e.clientX);
+    const rect = box.getBoundingClientRect();
+    lastX = latestClientX = e.clientX;
+    startY = latestClientY = e.clientY;
+    curRatio = Math.max(0, Math.min(1, (e.clientX - rect.left) / Math.max(1, rect.width)));
+    targetOff = renderCloudRatio(curRatio, '');
   });
   box.addEventListener('pointermove', e => {
-    if (!dragging) return;
-    targetOff = updateFromX(e.clientX);
+    if (!dragging || (activePid !== null && e.pointerId !== activePid)) return;
+    if (e.cancelable) e.preventDefault();
+    latestClientX = e.clientX;
+    latestClientY = e.clientY;
+    if (!rafId) rafId = requestAnimationFrame(applyCloudFrame);
   });
-  function endDrag() {
+  function endDrag(commit) {
     if (!dragging) return;
     dragging = false;
-    hudScrubbing = false;
+    activePid = null;
+    if (rafId) { cancelAnimationFrame(rafId); rafId = 0; }
+    box.classList.remove('is-scrubbing');
     if (bub) bub.style.display = 'none';
     hideScrubThumbCard('cloudThumbFloat');
-    if (targetOff !== null && currentCloudFile) {
-      playCloudFile(currentCloudFile, targetOff);
-      drawCloudTimeRuler(targetOff);
-      targetOff = null;
+    const offToJump = targetOff;
+    targetOff = null;
+    if (commit && offToJump !== null && currentCloudFile) {
+      playCloudFile(currentCloudFile, offToJump);
+      drawCloudTimeRuler(offToJump);
     }
+    setTimeout(() => { hudScrubbing = false; }, 220);
   }
-  box.addEventListener('pointerup', endDrag);
-  box.addEventListener('pointercancel', endDrag);
+  box.addEventListener('pointerup', () => endDrag(true));
+  box.addEventListener('pointercancel', () => endDrag(false));
 })();
 
 
@@ -5224,50 +5338,173 @@ function toggleMuteHud() {
   bumpHudTimer();
 }
 
-function onHudSeekInput(val) {
-  if (!activeVid) return;
-  hudScrubbing = true;
-  const v = parseFloat(val);
-  if (isFinite(v)) {
-    const dur = (currentTab === 'cloud') ? getCloudVirtualDuration() : ((isFinite(activeVid.duration) && activeVid.duration > 0) ? activeVid.duration : 0);
-    if (currentTab === 'cloud' && cloudSliceMode) {
-      if (v >= cloudSliceBaseOffset && v <= cloudSliceBaseOffset + (activeVid.duration || cloudSliceDur) - 2) {
-        activeVid.currentTime = v - cloudSliceBaseOffset;
-      }
+function _commitHudSeekValue(v) {
+  if (!activeVid || !isFinite(v)) return;
+  if (currentTab === 'cloud' && currentCloudFile && cloudSliceMode) {
+    if (v >= cloudSliceBaseOffset && v <= cloudSliceBaseOffset + (activeVid.duration || cloudSliceDur) - 2) {
+      try { activeVid.currentTime = Math.max(0, v - cloudSliceBaseOffset); } catch (e) {}
     } else {
-      activeVid.currentTime = v;
-      if (isDoorbellSplit) _syncDoorbellBottomToTop(true);
+      playCloudFile(currentCloudFile, Math.floor(v));
     }
-    if (dur > 0) drawHudEventTrack(dur, v);
-    if (currentTab === 'cloud' && currentCloudFile) {
-      currentCloudOffset = Math.floor(v);
-      drawCloudTimeRuler(v);
-      const tip = document.getElementById('hudScrubTip');
-      const box = document.getElementById('hudTrackBox');
-      const startH = parseCloudBlockStartHour(currentCloudFile);
-      if (tip && box && dur > 0 && startH !== null) {
-        const hit = findCloudEventAtOffset(getCloudBlockEvents(currentCloudFile), v);
-        const tag = hit ? (hit.has_sound ? ' · 🔊人声' : (hit.strong_motion ? ' · 🏃活动' : '')) : '';
-        tip.textContent = formatWallClockFromOffset(startH, v) + tag;
-        const pct = Math.max(0.08, Math.min(0.92, v / dur));
-        tip.style.left = (pct * 100).toFixed(1) + '%';
-        tip.style.display = 'block';
-      }
+  } else {
+    try { activeVid.currentTime = Math.max(0, v); } catch (e) {}
+    if (isDoorbellSplit) _syncDoorbellBottomToTop(true);
+  }
+}
+
+function _previewHudSeekValue(v, dur, fineLabel) {
+  const seekRange = document.getElementById('hudSeekRange');
+  const timeTxt = document.getElementById('hudTimeText');
+  const tip = document.getElementById('hudScrubTip');
+  if (seekRange && dur > 0) {
+    seekRange.max = dur;
+    seekRange.value = Math.max(0, Math.min(dur, v));
+  }
+  if (timeTxt) {
+    timeTxt.textContent = dur > 0 ? `${formatSec(v)} / ${formatSec(dur)}` : formatSec(v);
+  }
+  if (dur > 0) drawHudEventTrack(dur, v);
+  let tipText = formatSec(v);
+  if (currentTab === 'recent') {
+    const segs = getCamSegs();
+    if (curSegIndex >= 0 && segs[curSegIndex]) {
+      const absSec = Math.round(segs[curSegIndex].start_sec + v);
+      const hh = String(Math.floor(absSec / 3600)).padStart(2, '0');
+      const mm = String(Math.floor((absSec % 3600) / 60)).padStart(2, '0');
+      const ss = String(absSec % 60).padStart(2, '0');
+      tipText = `${hh}:${mm}:${ss}`;
+      drawTimeRuler(segs, absSec);
+    }
+  } else if (currentTab === 'cloud' && currentCloudFile) {
+    currentCloudOffset = Math.floor(v);
+    drawCloudTimeRuler(v);
+    const startH = parseCloudBlockStartHour(currentCloudFile);
+    if (startH !== null) {
+      const hit = findCloudEventAtOffset(getCloudBlockEvents(currentCloudFile), v);
+      const tag = hit ? (hit.has_sound ? ' · 🔊人声' : (hit.strong_motion ? ' · 🏃活动' : '')) : '';
+      tipText = formatWallClockFromOffset(startH, v) + (fineLabel || tag);
     }
   }
+  if (tip && dur > 0) {
+    tip.textContent = fineLabel && !tipText.includes('微调') && !tipText.includes('精调') ? (tipText + fineLabel) : tipText;
+    const pct = Math.max(0.08, Math.min(0.92, v / dur));
+    tip.style.left = (pct * 100).toFixed(1) + '%';
+    tip.style.display = 'block';
+  }
+}
+
+function onHudSeekInput(val) {
+  if (!activeVid) return;
+  const v = parseFloat(val);
+  if (!isFinite(v)) return;
+  const dur = (currentTab === 'cloud') ? getCloudVirtualDuration() : ((isFinite(activeVid.duration) && activeVid.duration > 0) ? activeVid.duration : 0);
+  hudScrubbing = true;
+  _previewHudSeekValue(v, dur, '');
+  _commitHudSeekValue(v);
   bumpHudTimer();
   clearTimeout(window._hudScrubEndTid);
   window._hudScrubEndTid = setTimeout(() => {
     hudScrubbing = false;
     const tip = document.getElementById('hudScrubTip');
     if (tip) tip.style.display = 'none';
-    if (currentTab === 'cloud' && currentCloudFile && cloudSliceMode && isFinite(v)) {
-      if (v < cloudSliceBaseOffset || v > cloudSliceBaseOffset + (activeVid.duration || cloudSliceDur) - 2) {
-        playCloudFile(currentCloudFile, Math.floor(v));
-      }
-    }
-  }, 450);
+  }, 220);
 }
+
+(function initButterHudTrackScrub() {
+  const box = document.getElementById('hudTrackBox');
+  if (!box) return;
+  let dragging = false;
+  let activePid = null;
+  let curRatio = 0;
+  let curDur = 0;
+  let pendingVal = null;
+  let lastX = 0;
+  let startY = 0;
+  let latestX = 0;
+  let latestY = 0;
+  let rafId = 0;
+
+  function getDur() {
+    if (!activeVid) return 0;
+    return (currentTab === 'cloud') ? getCloudVirtualDuration() : ((isFinite(activeVid.duration) && activeVid.duration > 0) ? activeVid.duration : 0);
+  }
+
+  function applyHudFrame() {
+    rafId = 0;
+    if (!dragging || curDur <= 0) return;
+    const rect = box.getBoundingClientRect();
+    const w = Math.max(1, rect.width);
+    const dy = Math.abs(latestY - startY);
+    let fineLabel = '';
+    if (dy > 68) {
+      curRatio = Math.max(0, Math.min(1, curRatio + ((latestX - lastX) / w) * 0.12));
+      fineLabel = ' · 🎯超精调';
+    } else if (dy > 26) {
+      curRatio = Math.max(0, Math.min(1, curRatio + ((latestX - lastX) / w) * 0.28));
+      fineLabel = ' · 🎯微调';
+    } else {
+      curRatio = Math.max(0, Math.min(1, (latestX - rect.left) / w));
+    }
+    lastX = latestX;
+    pendingVal = Math.max(0, Math.min(curDur - 0.1, curRatio * curDur));
+    _previewHudSeekValue(pendingVal, curDur, fineLabel);
+    bumpHudTimer();
+  }
+
+  box.addEventListener('touchstart', e => { e.stopPropagation(); if (e.cancelable) e.preventDefault(); }, { passive: false });
+  box.addEventListener('touchmove', e => { e.stopPropagation(); if (dragging && e.cancelable) e.preventDefault(); }, { passive: false });
+
+  box.addEventListener('pointerdown', e => {
+    if (e.button !== undefined && e.button !== 0 && e.pointerType === 'mouse') return;
+    e.stopPropagation();
+    if (e.cancelable) e.preventDefault();
+    curDur = getDur();
+    if (curDur <= 0) return;
+    dragging = true;
+    activePid = e.pointerId;
+    hudScrubbing = true;
+    clearTimeout(window._hudScrubEndTid);
+    box.classList.add('is-scrubbing');
+    try { box.setPointerCapture(e.pointerId); } catch (err) {}
+    const rect = box.getBoundingClientRect();
+    lastX = latestX = e.clientX;
+    startY = latestY = e.clientY;
+    curRatio = Math.max(0, Math.min(1, (e.clientX - rect.left) / Math.max(1, rect.width)));
+    pendingVal = Math.max(0, Math.min(curDur - 0.1, curRatio * curDur));
+    _previewHudSeekValue(pendingVal, curDur, '');
+    bumpHudTimer();
+  });
+
+  box.addEventListener('pointermove', e => {
+    if (!dragging || (activePid !== null && e.pointerId !== activePid)) return;
+    e.stopPropagation();
+    if (e.cancelable) e.preventDefault();
+    latestX = e.clientX;
+    latestY = e.clientY;
+    if (!rafId) rafId = requestAnimationFrame(applyHudFrame);
+  });
+
+  function finishHudDrag(commit) {
+    if (!dragging) return;
+    dragging = false;
+    activePid = null;
+    if (rafId) { cancelAnimationFrame(rafId); rafId = 0; }
+    box.classList.remove('is-scrubbing');
+    const tip = document.getElementById('hudScrubTip');
+    if (tip) tip.style.display = 'none';
+    const v = pendingVal;
+    pendingVal = null;
+    if (commit && v !== null) {
+      _commitHudSeekValue(v);
+    }
+    clearTimeout(window._hudScrubEndTid);
+    window._hudScrubEndTid = setTimeout(() => { hudScrubbing = false; }, 180);
+    bumpHudTimer();
+  }
+
+  box.addEventListener('pointerup', () => finishHudDrag(true));
+  box.addEventListener('pointercancel', () => finishHudDrag(false));
+})();
 
 function enterSmartFullscreen() {
   if (isSmartFs) return;

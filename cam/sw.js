@@ -1,4 +1,4 @@
-const CACHE_NAME = 'mihome-cam-shell-v73-ai-audio-pro';
+const CACHE_NAME = 'mihome-cam-shell-v75-butter-scrub';
 const SHELL_ASSETS = ['./', './index.html', './apple-touch-icon.png', './header-badge-128.png'];
 
 self.addEventListener('install', event => {
