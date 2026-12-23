@@ -1,4 +1,4 @@
-const CACHE_NAME = 'mihome-cam-shell-pro-v69';
+const CACHE_NAME = 'mihome-cam-shell-v70-playback-only';
 const SHELL_ASSETS = ['./', './index.html', './apple-touch-icon.png', './header-badge-128.png'];
 
 self.addEventListener('install', event => {
@@ -19,19 +19,20 @@ self.addEventListener('fetch', event => {
   if (req.method !== 'GET') return;
   const url = new URL(req.url);
   if (url.origin !== self.location.origin) return;
-  if (url.pathname.endsWith('sw.js') || url.pathname.endsWith('go.html') || url.pathname.endsWith('endpoints.json') || url.pathname.includes('/api/') || url.pathname.includes('/hls')) return;
+  if (url.pathname.endsWith('sw.js') || url.pathname.endsWith('go.html') || url.pathname.endsWith('endpoints.json') || url.pathname.includes('/api/') || url.pathname.includes('/archive/') || url.pathname.includes('/staging/')) return;
   if (req.mode === 'navigate' || url.pathname.endsWith('/') || url.pathname.endsWith('/index.html')) {
-    if (url.search.includes('fresh=')) return;
     event.respondWith((async () => {
       const cache = await caches.open(CACHE_NAME);
+      try {
+        const netResp = await fetch(req, { cache: 'no-cache' });
+        if (netResp && netResp.ok) {
+          cache.put('./index.html', netResp.clone()).catch(() => {});
+          cache.put(req, netResp.clone()).catch(() => {});
+          return netResp;
+        }
+      } catch (e) {}
       const cached = await cache.match('./index.html', { ignoreSearch: true }) || await cache.match(req, { ignoreSearch: true });
-      const bgNet = fetch(req, { cache: 'no-cache' }).then(resp => {
-        if (resp && resp.ok) { cache.put('./index.html', resp.clone()).catch(() => {}); cache.put(req, resp.clone()).catch(() => {}); }
-        return resp;
-      }).catch(() => null);
-      event.waitUntil(bgNet);
-      if (cached) return cached;
-      return (await bgNet) || Response.error();
+      return cached || Response.error();
     })());
   }
 });
