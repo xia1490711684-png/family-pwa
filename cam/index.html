@@ -1225,13 +1225,13 @@
   </div>
 
   <div class="ios-tip">
-    🕒 <b>全屋 2K 精简回看版 v72（近2小时跨段快进退 · 断网自愈 · 零冗余轮询）</b>：打开即看最近 2 小时 1 分钟分段回看，一键切换 F 盘 48h 真 2K 原画、云盘/队列 2K 剪辑精华（含北京时间章节）与 AI 事件/大门门铃。
+    🕒 <b>全屋 2K 精简回看版 v73（AI双帧精准人形 + 频谱降噪清晰人声）</b>：打开即看最近 2 小时 1 分钟分段回看，一键切换 F 盘 48h 真 2K 原画、云盘/队列 2K 剪辑精华（含北京时间章节）与 AI 事件/大门门铃。
   </div>
 
 <script>
 if ('serviceWorker' in navigator) {
   const _hadSwCtrl = Boolean(navigator.serviceWorker.controller);
-  navigator.serviceWorker.register('sw.js?v=72', { updateViaCache: 'none' }).then(r => {
+  navigator.serviceWorker.register('sw.js?v=73', { updateViaCache: 'none' }).then(r => {
     try { r.update(); } catch (e) {}
   }).catch(() => {});
   navigator.serviceWorker.addEventListener('controllerchange', () => {
@@ -2566,7 +2566,7 @@ function syncDualCompanionCloud(f, offsetSec) {
   const subOffset = useSlice ? Math.max(0, offsetSec - alignedBase) : offsetSec;
   const companionCam = '餐厅_小米摄像机2K';
   const companionRawUrl = f.url.replace(encodeURIComponent('客厅_小米摄像机2K'), encodeURIComponent(companionCam)).replace('客厅_小米摄像机2K', companionCam);
-  const effClarity = (soundUnlocked && voiceClarityMode && voiceClarityMode !== 'raw') ? voiceClarityMode : 'raw';
+  const effClarity = (voiceClarityMode && voiceClarityMode !== 'raw') ? voiceClarityMode : 'raw';
   const sliceKey = useSlice ? `dual_${selDate}_${companionCam}_${f.name}#slice_${alignedBase}_${effClarity}` : `dual_${selDate}_${companionCam}_${f.name}`;
   const fullUrl = useSlice
     ? `${API_BASE}/api/cloud_slice?cam=${encodeURIComponent(companionCam)}&date=${encodeURIComponent(selDate)}&file=${encodeURIComponent(f.name)}&offset=${alignedBase}&dur=${cloudSliceDur}&clarity=${encodeURIComponent(effClarity)}`
@@ -2979,7 +2979,7 @@ function playSegmentAt(idx, offsetSec) {
   activeVid.onloadedmetadata = null;
   activeVid.removeAttribute('poster');
   activeVid.removeAttribute('data-cloud-url');
-  const clarityQ = (soundUnlocked && voiceClarityMode && voiceClarityMode !== 'raw') ? `?clarity=${encodeURIComponent(voiceClarityMode)}` : '';
+  const clarityQ = (voiceClarityMode && voiceClarityMode !== 'raw') ? `?clarity=${encodeURIComponent(voiceClarityMode)}` : '';
   const seekTarget = Math.max(0, offsetSec || 0);
   const segUrl = `${API_BASE}${segs[idx].url}${clarityQ}`;
   let _segRetried = false;
@@ -3891,7 +3891,7 @@ function playCloudFile(f, offsetSec) {
   const selDate = (cloudData && cloudData.selected_date) || '';
   const alignedBase = useSlice ? (Math.floor(currentCloudOffset / 30) * 30) : 0;
   const subOffset = useSlice ? Math.max(0, currentCloudOffset - alignedBase) : currentCloudOffset;
-  const effClarity = (soundUnlocked && voiceClarityMode && voiceClarityMode !== 'raw') ? voiceClarityMode : 'raw';
+  const effClarity = (voiceClarityMode && voiceClarityMode !== 'raw') ? voiceClarityMode : 'raw';
   const sliceKey = useSlice ? `${selDate}_${effectiveUrl}#slice_${alignedBase}_${effClarity}` : `${selDate}_${effectiveUrl}`;
   const fullUrl = useSlice
     ? `${API_BASE}/api/cloud_slice?cam=${encodeURIComponent(currentCam)}&date=${encodeURIComponent(selDate)}&file=${encodeURIComponent(f.name)}&offset=${alignedBase}&dur=${cloudSliceDur}&clarity=${encodeURIComponent(effClarity)}`
