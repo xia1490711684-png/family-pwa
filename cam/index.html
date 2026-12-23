@@ -5513,6 +5513,13 @@ function _previewHudSeekValue(v, dur, fineLabel) {
     const pct = Math.max(0.08, Math.min(0.92, v / dur));
     tip.style.left = (pct * 100).toFixed(1) + '%';
     tip.style.display = 'block';
+    const _tInfo = (typeof buildHudScrubThumbInfo === 'function') ? buildHudScrubThumbInfo(v) : null;
+    const _hBox = document.getElementById('hudTrackBox');
+    if (_tInfo && _hBox) {
+      const _bw = Math.max(120, _hBox.getBoundingClientRect().width || 240);
+      updateScrubThumbCard('hudThumbFloat', 'hudThumbImg', 'hudThumbCap', pct * _bw, _bw, tip.textContent, _tInfo.url, _tInfo.key);
+      tip.style.display = 'none';
+    }
   }
 }
 
