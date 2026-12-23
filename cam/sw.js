@@ -1,4 +1,4 @@
-const CACHE_NAME = 'mihome-cam-shell-v70-playback-only';
+const CACHE_NAME = 'mihome-cam-shell-v71-recent-first';
 const SHELL_ASSETS = ['./', './index.html', './apple-touch-icon.png', './header-badge-128.png'];
 
 self.addEventListener('install', event => {

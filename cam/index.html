@@ -12,7 +12,7 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png?v=32">
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png?v=32">
 <link rel="shortcut icon" href="favicon.ico?v=32">
-<title>全屋2K监控 Pro — 双摄零秒瞬切 · 准实时原画 · 20TB云归档</title>
+<title>全屋 2K 监控回看 Pro — 近2小时 · 本地48h原画 · 云盘2K精华</title>
 <style>
   :root {
     --bg: #060b16; --panel: #111c2f; --panel2: #192842; --border: #293d5e; --text: #f8fafc;
@@ -907,23 +907,23 @@
   <div class="header">
     <div class="title">
       <span style="display:inline-flex;align-items:center;gap:5px;white-space:nowrap;"><img src="header-badge-128.png?v=32" alt="" style="width:22px;height:22px;border-radius:5.5px;box-shadow:0 2px 8px rgba(56,189,248,0.35);vertical-align:middle;">全屋 2K</span>
-      <span id="modeBadge" class="badge-live" style="background:#3b82f6;">🎬 2K回看</span>
+      <span id="modeBadge" class="badge-live" style="background:#3b82f6;">🕒 近2小时</span>
       <span id="netBadge" class="badge-net" onclick="onNetBadgeClick()">⚡ 极速通道</span>
-      <span id="qualBadge" class="badge-net" onclick="toggleQualityMode()">💎 2K无损原画</span>
+      <span id="qualBadge" class="badge-net" style="display:none !important;" onclick="toggleQualityMode()">💎 2K无损原画</span>
     </div>
     <button class="btn only-pc" style="background:#059669;border-color:#10b981;color:#fff;" onclick="openInWMP()">🎬 系统播放器连播</button>
   </div>
 
   <div class="telemetry-bar" id="telemetryBar">
-    <span class="telemetry-ok"><span class="pulse-dot"></span><span id="teleHealth">本地48h无损2K原画 + 云盘/队列2K剪辑精华</span></span>
-    <span id="teleSpec">去直播精简版 · 默认直接回看</span>
+    <span class="telemetry-ok"><span class="pulse-dot"></span><span id="teleHealth">近2小时实时分段 · 本地48h无损 + 云盘2K精华</span></span>
+    <span id="teleSpec">默认直达近2小时 · 去直播极速省流</span>
   </div>
 
-  <!-- Playback-Only Functional Tabs (v70) -->
+  <!-- Playback-Only Functional Tabs (v71: 近2小时 First & Default) -->
   <div class="tabs-bar">
-    <div class="tab-btn cloud-tab active" id="tabCloud" onclick="switchTab('cloud', 'local')">🎬 本地48h</div>
+    <div class="tab-btn active" id="tabRecent" onclick="switchTab('recent')">🕒 近2小时</div>
+    <div class="tab-btn cloud-tab" id="tabCloud" onclick="switchTab('cloud', 'local')">🎬 本地48h</div>
     <div class="tab-btn" id="tabHighlight" onclick="switchTab('cloud', 'highlight')" style="border-color:rgba(16,185,129,0.45);">✨ 2K精华</div>
-    <div class="tab-btn" id="tabRecent" onclick="switchTab('recent')">🕒 近2h分段</div>
     <div class="tab-btn ai-tab" id="tabAi" onclick="switchTab('ai')">🧠 AI事件</div>
   </div>
 
@@ -944,7 +944,7 @@
     <div class="live-corner-pill" id="liveCornerPill" style="display:none!important;">
       <span id="cornerTelemetryText">2K 回看</span>
     </div>
-    <div class="live-wave-widget" id="liveWaveWidget" onclick="onLiveWaveWidgetClick(event)" title="点击开启声音或切换人声增强"><canvas class="live-wave-cvs" id="liveWaveCanvas" width="46" height="16"></canvas><span id="liveWaveText">🔇 静音声波监测中</span></div>
+    <div class="live-wave-widget" id="liveWaveWidget" style="display:none !important;" onclick="onLiveWaveWidgetClick(event)" title="点击开启声音或切换人声增强"><canvas class="live-wave-cvs" id="liveWaveCanvas" width="46" height="16"></canvas><span id="liveWaveText">🔇 静音声波监测中</span></div>
     <div class="voice-radar-float" id="voiceRadarFloat" style="display:none;"></div>
     <div class="hold-speed-badge" id="holdSpeedBadge">⏩ 2.5x 倍速快进中 · 松手恢复</div>
     <button class="btn-unmute" id="unmuteBtn" onclick="enableSound()" style="display:none;">🔊 点击开启声音</button>
@@ -953,9 +953,9 @@
       <video id="videoB" autoplay muted playsinline webkit-playsinline style="z-index:1;opacity:0;pointer-events:none;"></video>
       <canvas id="aiBoxCanvas"></canvas>
     </div>
-    <div class="ai-live-status-chip" id="aiLiveStatusChip">👤 检测到人员</div>
-    <div class="ai-subtitle-pill" id="aiSubtitlePill"></div>
-    <div class="dual-badges" id="dualBadges">
+    <div class="ai-live-status-chip" id="aiLiveStatusChip" style="display:none !important;">👤 检测到人员</div>
+    <div class="ai-subtitle-pill" id="aiSubtitlePill" style="display:none !important;"></div>
+    <div class="dual-badges" id="dualBadges" style="display:none !important;">
       <button class="dual-cam-pill" id="dualPillA" onclick="event.stopPropagation();onDualAudioPillClick(0)">🛋️ 客厅 · 🔇 点此收听</button>
       <button class="dual-fs-pill" id="dualFsBtnA" onclick="event.stopPropagation();enterSingleFullscreenFromDual(0)" title="客厅单摄横屏全屏">⛶ 全屏</button>
       <button class="dual-cam-pill" id="dualPillB" onclick="event.stopPropagation();onDualAudioPillClick(1)">🍽️ 餐厅 · 🔇 点此收听</button>
@@ -977,10 +977,10 @@
         <div class="hud-group">
           <button class="hud-pill" onclick="captureSnapshot()">📸 抓拍</button>
           <button class="hud-pill" onclick="exportSmartClip(30)">✂️ 30s</button>
-          <button class="hud-pill" id="fsIntercomBtn" onclick="toggleIntercomCall(false)" style="border-color:rgba(52,211,153,0.7);color:#6ee7b7;">📞 对讲</button>
-          <button class="hud-pill" id="fsListenBtn" onclick="togglePureHdListen()" style="border-color:rgba(56,189,248,0.65);color:#7dd3fc;">🎧 直听</button>
+          <button class="hud-pill" id="fsIntercomBtn" onclick="toggleIntercomCall(false)" style="display:none !important;">📞 对讲</button>
+          <button class="hud-pill" id="fsListenBtn" onclick="togglePureHdListen()" style="display:none !important;">🎧 直听</button>
           <button class="hud-pill active" id="fsVoiceBtn" onclick="toggleVoiceBoost()">💎 人声</button>
-          <button class="hud-pill active" id="fsQualBtn" onclick="toggleQualityMode()">💎 2K</button>
+          <button class="hud-pill active" id="fsQualBtn" onclick="toggleQualityMode()" style="display:none !important;">💎 2K</button>
           <button class="hud-pill" id="fsFitBtn" onclick="cycleFsFitMode()">📐 比例</button>
           <button class="hud-pill" id="fsRotBtn" onclick="flipFsRotateDir()">↻ 翻转</button>
         </div>
@@ -989,7 +989,7 @@
         <div class="hud-group">
           <button class="hud-pill" id="hudPlayBtn" onclick="togglePlayPause()">⏸</button>
           <button class="hud-pill" id="hudMuteBtn" onclick="toggleMuteHud()">🔊</button>
-          <span class="hud-live-tag" id="hudModeLabel">🔴 客厅 2K</span>
+          <span class="hud-live-tag" id="hudModeLabel">🕒 客厅 · 近2h</span>
         </div>
         <div class="hud-seek-wrap" id="hudSeekWrap">
           <button class="hud-pill" style="padding:4px 8px;" onclick="nudgeVideo(-15)">-15s</button>
@@ -1010,17 +1010,17 @@
     </div>
   </div>
 
-  <!-- Quick Utility Strip -->
+  <!-- Quick Utility Strip (v71: Playback-Focused Clean 1-Row) -->
   <div class="action-strip">
-    <button class="act-btn intercom-btn-call" id="intercomCallBtn" onclick="toggleIntercomCall(false)">📞 语音对讲</button>
-    <button class="act-btn" id="hdDirectListenBtn" onclick="togglePureHdListen()" style="border-color:rgba(56,189,248,0.68);color:#7dd3fc;font-weight:700;">🎧 超清直听</button>
+    <button class="act-btn intercom-btn-call" id="intercomCallBtn" style="display:none !important;" onclick="toggleIntercomCall(false)">📞 语音对讲</button>
+    <button class="act-btn" id="hdDirectListenBtn" style="display:none !important;" onclick="togglePureHdListen()">🎧 超清直听</button>
     <button class="act-btn primary" onclick="captureSnapshot()">📸 2K抓拍</button>
-    <button class="act-btn" id="dlClipBtn" onclick="exportSmartClip(30)">✂️ 录30秒</button>
+    <button class="act-btn" id="dlClipBtn" onclick="exportSmartClip(30)">✂️ 截30秒</button>
     <button class="act-btn primary" id="voiceBoostBtn" onclick="toggleVoiceBoost()">💎 纯净人声: 开</button>
-    <button class="act-btn primary" id="aiOverlayToggleBtn" onclick="toggleAiOverlay()" style="border-color:rgba(16,185,129,0.65);color:#6ee7b7;">🎯 AI框: 开</button>
+    <button class="act-btn primary" id="aiOverlayToggleBtn" style="display:none !important;" onclick="toggleAiOverlay()">🎯 AI框: 开</button>
     <button class="act-btn" onclick="togglePictureInPicture()">📺 画中画</button>
-    <button class="act-btn primary" id="xiaoaiStatusPill" onclick="showXiaoaiBridgeInfo()" style="border-color:rgba(16,185,129,0.45);color:#a7f3d0;">🎙️ 小爱Pro</button>
-    <button class="act-btn" id="dlFullSegBtn" style="display:none;" onclick="downloadCurrentVideo()">⬇️ 原片</button>
+    <button class="act-btn primary" id="xiaoaiStatusPill" style="display:none !important;" onclick="showXiaoaiBridgeInfo()">🎙️ 小爱Pro</button>
+    <button class="act-btn" id="dlFullSegBtn" onclick="downloadCurrentVideo()">⬇️ 下载原片</button>
   </div>
   <!-- v60 AI Smart Events Panel (YOLOv8n Person/Pet + Silero VAD v5 + SenseVoice Chinese ASR) -->
   <div class="ai-panel" id="panelAi" style="display:none;">
@@ -1086,7 +1086,7 @@
   </div>
 
   <!-- Panel 1 & 2: Precision Touch Time-Ruler + 2-Hour Timeline (Top-Anchored Right Under Video!) -->
-  <div class="card" id="panelRecent" style="display:none;">
+  <div class="card" id="panelRecent">
     <div class="card-title" style="margin-bottom:5px;">
       <span id="blockTitle">🕒 近 2 小时实时时移刻度尺</span>
       <div style="display:flex;align-items:center;gap:5px;flex-wrap:wrap;">
@@ -1112,7 +1112,7 @@
   </div>
 
   <!-- Panel 3: Google Drive Full 20TB Archive Browser (Progress Bar Top-Anchored at Exact Same Position as Live!) -->
-  <div class="card" id="panelCloud">
+  <div class="card" id="panelCloud" style="display:none;">
     <div id="cloudTimelineBox" style="display:none;margin-bottom:8px;padding-bottom:8px;border-bottom:1px solid var(--border);">
       <div class="card-title" style="margin-bottom:5px;">
         <span id="cloudRulerTitle">📊 00:00-02:00 人声与活动刻度尺</span>
@@ -1222,13 +1222,13 @@
   </div>
 
   <div class="ios-tip">
-    🎬 <b>全屋 2K 精简回看版 v70（去直播 · 极速省流）</b>：默认直达 F 盘近 48 小时真 2K 无损原画回看与云盘/待传队列 2K 剪辑精华（支持真实北京时间章节跳转、AI 事件点跳与大门门铃回看）。
+    🕒 <b>全屋 2K 精简回看版 v71（近2小时默认直达 · 去直播极速省流）</b>：打开即看最近 2 小时 1 分钟分段回看，一键切换 F 盘 48h 真 2K 原画、云盘/队列 2K 剪辑精华（含北京时间章节）与 AI 事件/大门门铃。
   </div>
 
 <script>
 if ('serviceWorker' in navigator) {
   const _hadSwCtrl = Boolean(navigator.serviceWorker.controller);
-  navigator.serviceWorker.register('sw.js?v=70', { updateViaCache: 'none' }).then(r => {
+  navigator.serviceWorker.register('sw.js?v=71', { updateViaCache: 'none' }).then(r => {
     try { r.update(); } catch (e) {}
   }).catch(() => {});
   navigator.serviceWorker.addEventListener('controllerchange', () => {
@@ -1269,9 +1269,10 @@ let _lastRemoteRadarPollTs = 0;
 let detectedLanUrl = '';
 let directFailStreak = 0;
 let currentCam = '客厅_小米摄像机2K';
-let currentTab = 'cloud';
+let currentTab = 'recent';
 let cloudViewMode = 'local';
 let isLiveMode = false;
+let _waitingRecentTail = false;
 let currentHighlightClips = [];
 let soundUnlocked = false;
 let stateData = null;
@@ -1902,10 +1903,21 @@ function ingestStatePayload(st) {
   }
   const th = document.getElementById('teleHealth');
   if (th && st.now) {
-    const hotStr = hotStandbyReady ? ' · 双摄0.03s瞬切就绪' : ' · 24h原画有声直录';
-    th.textContent = `双路2K在线 (${st.now.slice(11, 19)})${hotStr}`;
+    th.textContent = `近2h实时录制 (${st.now.slice(11, 19)}) · 本地48h无损 + 云盘2K精华`;
   }
   renderTimeline();
+  if (currentTab === 'recent' && currentCam !== '大门_小米智能门铃4Pro') {
+    const segs = getCamSegs();
+    if (segs.length > 0) {
+      const hasSrc = Boolean(activeVid && activeVid.getAttribute('src'));
+      if (curSegIndex < 0 || !hasSrc) {
+        playSegmentAt(segs.length - 1, 0);
+      } else if (_waitingRecentTail && curSegIndex + 1 < segs.length) {
+        _waitingRecentTail = false;
+        playSegmentAt(curSegIndex + 1, 0);
+      }
+    }
+  }
 }
 
 // Single-RTT Bootstrap: delivers both cameras' live posters + 2h motion timeline in ONE request!
@@ -2158,7 +2170,7 @@ function updatePanelsVisibility() {
 }
 
 function switchTab(tab, subMode) {
-  if (tab === 'live') { tab = 'cloud'; subMode = subMode || 'local'; }
+  if (tab === 'live') { tab = 'recent'; }
   currentTab = tab;
   if (tab === 'cloud' && subMode) cloudViewMode = subMode;
   const tLive = document.getElementById('tabLive');
@@ -2368,6 +2380,8 @@ function selectCam(camName, idx) {
   if (camName !== '大门_小米智能门铃4Pro') exitDoorbellSplit();
   const prevCam = currentCam;
   currentCam = camName;
+  curSegIndex = -1;
+  _waitingRecentTail = false;
   document.getElementById('camBtn0').classList.toggle('active', idx === 0);
   document.getElementById('camBtn1').classList.toggle('active', idx === 1);
   document.getElementById('camBtn2').classList.toggle('active', idx === 2);
@@ -2706,13 +2720,11 @@ setInterval(() => {
 }, 800);
 
 function selectDualLive(isAutoBoot) {
-  // v70 Playback-Only: dual live removed; land cleanly on single-camera playback!
+  // v71 Playback-Only: dual live removed; land cleanly on 近2小时 playback!
   isDualMode = false;
   isLiveMode = false;
   if (typeof exitDualMode === 'function') exitDualMode();
-  currentTab = 'cloud';
-  updatePanelsVisibility();
-  loadCloudArchive(currentCam, '', true);
+  switchTab('recent');
 }
 
 async function fetchState() {
@@ -2914,6 +2926,11 @@ function renderTimeline() {
   drawTimeRuler(segs, curPlaySec);
 
   grid.innerHTML = '';
+  if (segs.length === 0) {
+    grid.innerHTML = '<div style="grid-column:1/-1;padding:12px;border-radius:10px;background:rgba(30,41,59,0.75);border:1px dashed rgba(148,163,184,0.35);text-align:center;font-size:12px;color:#cbd5e1;line-height:1.6;">⏳ 当前 2 小时档首段 1 分钟录像正在落盘，约 1 分钟后自动出现<br><button class="f-pill" style="margin-top:7px;border-color:rgba(59,130,246,0.65);color:#93c5fd;" onclick="switchTab(\'cloud\', \'local\')">🎬 先看上一个 2 小时本地原画</button></div>';
+    return;
+  }
+  let renderedCnt = 0;
   for (let idx = segs.length - 1; idx >= 0; idx--) {
     const s = segs[idx];
     if (recentOnlyActive && !s.has_sound && !s.has_motion) continue;
@@ -2930,6 +2947,10 @@ function renderTimeline() {
       playSegmentAt(idx, 0);
     };
     grid.appendChild(btn);
+    renderedCnt++;
+  }
+  if (renderedCnt === 0 && recentOnlyActive) {
+    grid.innerHTML = '<div style="grid-column:1/-1;padding:10px;text-align:center;font-size:12px;color:#94a3b8;">当前 2 小时档暂无动静分段，点击上方「🔥 显示全部」可查看全部 1 分钟分段</div>';
   }
 }
 
@@ -2947,20 +2968,27 @@ function playSegmentAt(idx, offsetSec) {
   badge.textContent = `🕒 回放 ${segs[idx].start_hms}`;
   badge.style.background = '#3b82f6';
 
+  _waitingRecentTail = false;
   activeVid.onended = null;
+  activeVid.onloadedmetadata = null;
   activeVid.removeAttribute('poster');
   activeVid.removeAttribute('data-cloud-url');
   const clarityQ = (soundUnlocked && voiceClarityMode && voiceClarityMode !== 'raw') ? `?clarity=${encodeURIComponent(voiceClarityMode)}` : '';
+  const seekTarget = Math.max(0, offsetSec || 0);
   try { activeVid.pause(); } catch (e) {}
   activeVid.src = `${API_BASE}${segs[idx].url}${clarityQ}`;
-  activeVid.currentTime = Math.max(0, offsetSec || 0);
+  activeVid.onloadedmetadata = () => {
+    activeVid.onloadedmetadata = null;
+    if (seekTarget > 0.2) {
+      try { activeVid.currentTime = seekTarget; } catch (e) {}
+    }
+    activeVid.playbackRate = playbackRateVal;
+    tryPlayVideo(activeVid);
+  };
   activeVid.playbackRate = playbackRateVal;
   tryPlayVideo(activeVid);
 
-  if (isDualMode) {
-    badge.textContent = `🏠 双摄同步 ${segs[idx].start_hms}`;
-    syncDualCompanionRecent(segs[idx].start_sec + Math.max(0, offsetSec || 0));
-  } else if (idx + 1 < segs.length) {
+  if (idx + 1 < segs.length) {
     standbyVid.src = `${API_BASE}${segs[idx + 1].url}${clarityQ}`;
     standbyVid.load();
   }
@@ -2970,7 +2998,9 @@ function playSegmentAt(idx, offsetSec) {
     if (curSegIndex + 1 < latestSegs.length) {
       playSegmentAt(curSegIndex + 1, 0);
     } else {
-      switchTab('live');
+      _waitingRecentTail = true;
+      showLoadingToast('🕒 已播至当前最新 1 分钟分段，新分段落盘后自动续播', 2400);
+      fetchState();
     }
   };
   renderTimeline();
@@ -3237,7 +3267,7 @@ function updateClipBtnLabel() {
 
 function downloadCurrentVideo() {
   if (!activeVid || !activeVid.src || activeVid.src.startsWith('blob:')) {
-    showLoadingToast('💡 实时直播请用「2K抓拍」，回放段可直接下载', 2200);
+    showLoadingToast('💡 请先选择一个回放片段或录像文件再下载', 2200);
     return;
   }
   const a = document.createElement('a');
@@ -4502,20 +4532,18 @@ async function openInWMP() {
   await fetch(`${API_BASE}/api/open_wmp?cam=${encodeURIComponent(currentCam)}&idx=${startIdx}`);
 }
 
-// v70 Playback-Only Startup: land directly on Local 48h / Cloud 2K Highlight playback (ZERO live HLS!)
+// v71 Playback-Only Startup: default directly to 近2小时 (ZERO live HLS!)
 probeLanFast();
 isLiveMode = false;
 isDualMode = false;
-currentTab = 'cloud';
+currentTab = 'recent';
 cloudViewMode = 'local';
 updatePanelsVisibility();
 if (!IS_CLOUD_SHELL) {
   runBootstrap();
-  loadCloudArchive(currentCam, '', true);
 } else if (API_BASE) {
-  loadCloudArchive(currentCam, '', true);
-  setTimeout(fetchState, 1200);
-  setTimeout(() => { if (!stateData) fetchState(); }, 4000);
+  fetchState();
+  setTimeout(() => { if (!stateData) fetchState(); }, 3500);
 }
 discoverApiBase(false);
 
@@ -4830,8 +4858,7 @@ async function jumpToAiEvent(idx) {
 }
 
 updateAiOverlayBtnUI();
-setInterval(pollAiLiveState, 1600);
-setTimeout(pollAiLiveState, 1200);
+// v71 Playback-Only: disabled 1.6s live AI box polling to save mobile battery & bandwidth
 window.addEventListener('resize', () => { if (aiLiveLatest && aiLiveLatest.boxes) drawAiBoxesOverlay(aiLiveLatest); });
 
 
@@ -5064,17 +5091,14 @@ function syncHudControls() {
   }
   const inDualFocus = isDualMode && _dualFocusSingleIdx >= 0;
   if (fsBtn) fsBtn.textContent = isSmartFs ? (inDualFocus ? '← 返回双摄' : '⤡ 退出') : (isDualMode ? '⛶ 双摄全屏' : '⛶ 全屏');
-  const qShort = isEffectiveFastStream() ? '720P' : '2K';
-  const shortCam = inDualFocus
-    ? (_dualFocusSingleIdx === 0 ? `客厅 ${qShort} · 单摄全屏` : `餐厅 ${qShort} · 单摄全屏`)
-    : (isDualMode ? `全屋双摄 ${qShort}` : currentCam.replace('_小米摄像机2K', ` ${qShort}`).replace('_小米智能门铃4Pro', '门铃'));
+  const camShort = currentCam.replace('_小米摄像机2K', '').replace('_小米智能门铃4Pro', '大门门铃');
   if (modeLbl) {
-    if (isLiveMode && currentCam !== '大门_小米智能门铃4Pro') {
-      modeLbl.textContent = `🔴 ${shortCam}`;
-    } else if (currentTab === 'cloud' || currentCam === '大门_小米智能门铃4Pro') {
-      modeLbl.textContent = `☁️ ${shortCam}`;
+    if (currentCam === '大门_小米智能门铃4Pro') {
+      modeLbl.textContent = `🚪 ${camShort}`;
+    } else if (currentTab === 'cloud') {
+      modeLbl.textContent = cloudViewMode === 'highlight' ? `✨ ${camShort} · 2K精华` : `🎬 ${camShort} · 本地48h`;
     } else {
-      modeLbl.textContent = `🕒 ${shortCam}`;
+      modeLbl.textContent = `🕒 ${camShort} · 近2h`;
     }
   }
 
@@ -6355,7 +6379,14 @@ setInterval(() => {
   }
 }, 2000);
 
-setInterval(() => { syncHudControls(); if (currentHighlightClips.length && activeVid && !activeVid.paused) highlightActiveChapterPill(activeVid.currentTime || 0); }, 500);
+setInterval(() => {
+  syncHudControls();
+  if (currentHighlightClips.length && activeVid && !activeVid.paused) highlightActiveChapterPill(activeVid.currentTime || 0);
+  if (currentTab === 'recent' && curSegIndex >= 0 && activeVid && !activeVid.paused) {
+    const segs = getCamSegs();
+    if (segs[curSegIndex]) drawTimeRuler(segs, segs[curSegIndex].start_sec + (activeVid.currentTime || 0));
+  }
+}, 500);
 
 let _lastXiaoaiBridgeInfo = null;
 async function pollXiaoaiBridgeStatus() {
@@ -6395,8 +6426,7 @@ function showXiaoaiBridgeInfo() {
     showLoadingToast('💡 小爱Pro服务端 ws://192.168.1.138:4399 已就绪，音箱连入后自动接管收音与双向通话', 3200);
   }
 }
-setInterval(pollXiaoaiBridgeStatus, 4000);
-setTimeout(pollXiaoaiBridgeStatus, 800);
+// v71 Playback-Only: disabled 4s /api/intercom/status polling
 
 applyFsFitUI();
 applyVoiceBoostState();
