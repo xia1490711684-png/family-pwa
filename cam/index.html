@@ -58,6 +58,7 @@
   .tab-btn.active { background: var(--accent); border-color: #60a5fa; color: #fff; box-shadow: 0 4px 12px rgba(59,130,246,0.32); }
   .tab-btn.live-tab.active { background: var(--live); border-color: #f87171; color: #fff; box-shadow: 0 4px 12px rgba(239,68,68,0.32); }
   .tab-btn.cloud-tab.active { background: var(--purple); border-color: #a78bfa; color: #fff; box-shadow: 0 4px 12px rgba(139,92,246,0.32); }
+  .tab-btn.hl-tab.active { background: #059669; border-color: #34d399; color: #fff; box-shadow: 0 4px 12px rgba(16,185,129,0.34); }
 
   .cam-selector {
     display: flex; align-items: center; gap: 6px; margin-bottom: 9px; overflow-x: auto; padding-bottom: 2px;
@@ -260,7 +261,7 @@
   }
   .f-pill.active { background: rgba(16,185,129,0.18); border-color: #10b981; color: #34d399; }
 
-  .chip-grid { display: flex; flex-wrap: wrap; gap: 6px; max-height: 205px; overflow-y: auto; padding-top: 2px; }
+  .chip-grid { display: flex; flex-wrap: wrap; gap: 6px; max-height: 215px; overflow-y: auto; -webkit-overflow-scrolling: touch; padding-top: 2px; }
   .ev-card-grid {
     display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px;
     max-height: 310px; overflow-y: auto; padding-top: 3px;
@@ -923,7 +924,7 @@
   <div class="tabs-bar">
     <div class="tab-btn active" id="tabRecent" onclick="switchTab('recent')">🕒 近2小时</div>
     <div class="tab-btn cloud-tab" id="tabCloud" onclick="switchTab('cloud', 'local')">🎬 本地48h</div>
-    <div class="tab-btn" id="tabHighlight" onclick="switchTab('cloud', 'highlight')" style="border-color:rgba(16,185,129,0.45);">✨ 2K精华</div>
+    <div class="tab-btn hl-tab" id="tabHighlight" onclick="switchTab('cloud', 'highlight')" style="border-color:rgba(16,185,129,0.45);">✨ 2K精华</div>
     <div class="tab-btn ai-tab" id="tabAi" onclick="switchTab('ai')">🧠 AI事件</div>
   </div>
 
@@ -1090,9 +1091,10 @@
     <div class="card-title" style="margin-bottom:5px;">
       <span id="blockTitle">🕒 近 2 小时实时时移刻度尺</span>
       <div style="display:flex;align-items:center;gap:5px;flex-wrap:wrap;">
-        <button class="f-pill" style="padding:3px 8px;" onclick="quickTimeShift(-30)">⏪ -30秒</button>
         <button class="f-pill" style="padding:3px 8px;" onclick="jumpRecentEvent(-1, false)">⏮ 上一动静</button>
+        <button class="f-pill" style="padding:3px 8px;" onclick="jumpRecentEvent(1, false)">⏭ 下一动静</button>
         <button class="f-pill" style="padding:3px 8px;border-color:rgba(245,158,11,0.6);color:#fbbf24;" onclick="jumpRecentEvent(-1, true)">🔊 最近人声</button>
+        <button class="f-pill" style="padding:3px 8px;border-color:rgba(59,130,246,0.65);color:#93c5fd;" onclick="syncToLiveEdge()">⚡ 跳到最新</button>
         <input type="time" id="exactTimeInput" onchange="jumpToExactInput()" title="跳转指定时间">
       </div>
     </div>
@@ -1147,6 +1149,7 @@
       <button class="nudge-btn" onclick="nudgeVideo(300)">+5分 ⏩</button>
       <button class="nudge-btn" id="spd0.5" onclick="setSpeed(0.5)">0.5x</button>
       <button class="nudge-btn spd-active" id="spd1" onclick="setSpeed(1)">1.0x</button>
+      <button class="nudge-btn" id="spd1.5" onclick="setSpeed(1.5)">1.5x</button>
       <button class="nudge-btn" id="spd2" onclick="setSpeed(2)">2.0x</button>
       <button class="nudge-btn" id="spd4" onclick="setSpeed(4)">4.0x</button>
       <button class="nudge-btn" id="spd8" onclick="setSpeed(8)">8.0x</button>
@@ -1222,13 +1225,13 @@
   </div>
 
   <div class="ios-tip">
-    🕒 <b>全屋 2K 精简回看版 v71（近2小时默认直达 · 去直播极速省流）</b>：打开即看最近 2 小时 1 分钟分段回看，一键切换 F 盘 48h 真 2K 原画、云盘/队列 2K 剪辑精华（含北京时间章节）与 AI 事件/大门门铃。
+    🕒 <b>全屋 2K 精简回看版 v72（近2小时跨段快进退 · 断网自愈 · 零冗余轮询）</b>：打开即看最近 2 小时 1 分钟分段回看，一键切换 F 盘 48h 真 2K 原画、云盘/队列 2K 剪辑精华（含北京时间章节）与 AI 事件/大门门铃。
   </div>
 
 <script>
 if ('serviceWorker' in navigator) {
   const _hadSwCtrl = Boolean(navigator.serviceWorker.controller);
-  navigator.serviceWorker.register('sw.js?v=71', { updateViaCache: 'none' }).then(r => {
+  navigator.serviceWorker.register('sw.js?v=72', { updateViaCache: 'none' }).then(r => {
     try { r.update(); } catch (e) {}
   }).catch(() => {});
   navigator.serviceWorker.addEventListener('controllerchange', () => {
@@ -1304,7 +1307,7 @@ let fsPanX = 0;
 let fsPanY = 0;
 let hudHideTimer = null;
 let hudScrubbing = false;
-let playbackRateVal = 1.0;
+let playbackRateVal = parseFloat(localStorage.getItem('nvr_playback_rate_v72') || '1') || 1.0;
 let lastWatchdogTime = -1;
 let stallCount = 0;
 let cloudData = null;
@@ -1681,8 +1684,9 @@ function onFsSingleCamClick(idx) {
 
 function setSpeed(rate) {
   playbackRateVal = rate;
-  if (activeVid && !isLiveMode) { activeVid.playbackRate = rate; if (isDualMode && standbyVid) standbyVid.playbackRate = rate; }
-  [0.5, 1, 2, 4, 8].forEach(r => {
+  try { localStorage.setItem('nvr_playback_rate_v72', String(rate)); } catch (e) {}
+  if (activeVid && !isLiveMode) { activeVid.playbackRate = rate; }
+  [0.5, 1, 1.5, 2, 4, 8].forEach(r => {
     const b = document.getElementById('spd' + r);
     if (b) b.classList.toggle('spd-active', r === rate);
   });
@@ -1691,7 +1695,7 @@ function setSpeed(rate) {
 }
 
 function cyclePlaybackSpeed() {
-  const order = [1, 2, 4, 8, 0.5];
+  const order = [1, 1.5, 2, 4, 8, 0.5];
   const nxt = order[(order.indexOf(playbackRateVal) + 1) % order.length] || 1;
   setSpeed(nxt);
   bumpHudTimer();
@@ -2690,7 +2694,8 @@ function syncLiveDualWallClock() {
   } catch (e) {}
 }
 
-setInterval(() => {
+// v72 Playback-Only: disabled unused 800ms dual-live sync interval
+void (() => {
   if (!isDualMode || !activeVid || !standbyVid) return;
   try {
     if (isLiveMode) {
@@ -2717,7 +2722,7 @@ setInterval(() => {
       }
     }
   } catch (e) {}
-}, 800);
+});
 
 function selectDualLive(isAutoBoot) {
   // v71 Playback-Only: dual live removed; land cleanly on 近2小时 playback!
@@ -2970,13 +2975,35 @@ function playSegmentAt(idx, offsetSec) {
 
   _waitingRecentTail = false;
   activeVid.onended = null;
+  activeVid.onerror = null;
   activeVid.onloadedmetadata = null;
   activeVid.removeAttribute('poster');
   activeVid.removeAttribute('data-cloud-url');
   const clarityQ = (soundUnlocked && voiceClarityMode && voiceClarityMode !== 'raw') ? `?clarity=${encodeURIComponent(voiceClarityMode)}` : '';
   const seekTarget = Math.max(0, offsetSec || 0);
+  const segUrl = `${API_BASE}${segs[idx].url}${clarityQ}`;
+  let _segRetried = false;
+  activeVid.onerror = () => {
+    if (currentTab !== 'recent' || curSegIndex !== idx) return;
+    if (!_segRetried) {
+      _segRetried = true;
+      const sep = segUrl.includes('?') ? '&' : '?';
+      showLoadingToast('🔄 分段加载重试中...', 1400);
+      setTimeout(() => {
+        if (currentTab === 'recent' && curSegIndex === idx) {
+          activeVid.src = `${segUrl}${sep}rt=${Date.now()}`;
+          tryPlayVideo(activeVid);
+        }
+      }, 900);
+    } else if (idx > 0 && idx === segs.length - 1) {
+      showLoadingToast('⏳ 最新分段正在写入，先播放上一分钟', 1800);
+      playSegmentAt(idx - 1, 0);
+    } else {
+      discoverApiBase(false);
+    }
+  };
   try { activeVid.pause(); } catch (e) {}
-  activeVid.src = `${API_BASE}${segs[idx].url}${clarityQ}`;
+  activeVid.src = segUrl;
   activeVid.onloadedmetadata = () => {
     activeVid.onloadedmetadata = null;
     if (seekTarget > 0.2) {
@@ -3004,6 +3031,10 @@ function playSegmentAt(idx, offsetSec) {
     }
   };
   renderTimeline();
+  const activeChip = document.querySelector('#minuteGrid .m-chip.playing');
+  if (activeChip && typeof activeChip.scrollIntoView === 'function') {
+    try { activeChip.scrollIntoView({ block: 'nearest', inline: 'nearest', behavior: 'smooth' }); } catch (e) {}
+  }
 }
 
 function onSliderScrub(secVal) {
@@ -3035,6 +3066,14 @@ function jumpToExactInput() {
 
 function nudgeVideo(deltaSec) {
   if (!activeVid) return;
+  if (currentTab === 'recent' && curSegIndex >= 0) {
+    const durR = (isFinite(activeVid.duration) && activeVid.duration > 0) ? activeVid.duration : 60;
+    const nextR = (activeVid.currentTime || 0) + deltaSec;
+    if (nextR < 0 || nextR >= durR - 0.5 || Math.abs(deltaSec) >= 30) {
+      quickTimeShift(deltaSec);
+      return;
+    }
+  }
   if (currentTab === 'cloud' && currentCloudFile && cloudSliceMode) {
     const target = Math.max(0, Math.min(7195, getCloudVirtualTime() + deltaSec));
     playCloudFile(currentCloudFile, Math.floor(target));
@@ -4202,7 +4241,7 @@ function jumpRecentEvent(dir, onlySound) {
         return;
       }
     }
-    showLoadingToast('💡 已是最新一处动静，正在返回实时直播', 1400);
+    showLoadingToast('💡 已是最新一处动静，已切至最新 1 分钟分段', 1400);
     syncToLiveEdge();
   }
 }
@@ -4892,7 +4931,8 @@ function snapToLiveEdgeNow(showTip) {
   } catch (e) {}
 }
 
-setInterval(() => {
+// v72 Playback-Only: disabled 1s live watchdog & poster overlay interval
+void (() => {
   syncLivePosterOverlay();
   if (!isLiveMode || !activeVid || (IS_CLOUD_SHELL && !API_BASE)) return;
   const ct = activeVid.currentTime || 0;
@@ -4952,7 +4992,7 @@ setInterval(() => {
     }
     vB._lastWdCt = ctB;
   }
-}, 1000);
+});
 
 // === Smart iPhone Landscape Fullscreen, Swipe-to-Switch, Fit/Fill & Pinch-Zoom Engine (v12) ===
 
@@ -6274,8 +6314,8 @@ function ingestVoiceWaveRadar(radarMap) {
   txtEl.textContent = _liveWaveLabel;
 }
 
-// Smooth 20fps Canvas Equalizer Renderer for #liveWaveCanvas
-setInterval(() => {
+// v72 Playback-Only: disabled 60ms (16.6fps) liveWaveCanvas loop
+void (() => {
   const widget = document.getElementById('liveWaveWidget');
   const cvs = document.getElementById('liveWaveCanvas');
   if (!widget || !cvs || widget.style.display === 'none') return;
@@ -6303,10 +6343,10 @@ setInterval(() => {
     }
     ctx.fillRect(x, y, barW, bh);
   }
-}, 60);
+});
 
-// Fast 1.2s Live Acoustic Radar Poller when watching Live Stream (so even muted HLS shows real-time voice bars!)
-setInterval(async () => {
+// v72 Playback-Only: disabled 1.25s live acoustic radar poller
+void (async () => {
   if (document.hidden || !isLiveMode || currentCam === '大门_小米智能门铃4Pro' || intercomActive) return;
   if (IS_CLOUD_SHELL && !API_BASE) return;
   try {
@@ -6328,7 +6368,7 @@ setInterval(async () => {
       ingestVoiceWaveRadar(rmap);
     }
   } catch (e) {}
-}, 1250);
+});
 
 
 // === v29 Network-Aware Adaptive Slice & Pre-Warm Controller (5G / Weak-Signal Zero-Stall) ===
@@ -6430,8 +6470,18 @@ function showXiaoaiBridgeInfo() {
 
 applyFsFitUI();
 applyVoiceBoostState();
+setSpeed(playbackRateVal);
 syncHudControls();
 bumpHudTimer();
+document.addEventListener('keydown', (e) => {
+  const tag = (e.target && e.target.tagName) ? e.target.tagName.toUpperCase() : '';
+  if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
+  if (e.code === 'Space') { e.preventDefault(); togglePlayPause(); }
+  else if (e.key === 'ArrowLeft') { e.preventDefault(); nudgeVideo(e.shiftKey ? -30 : -10); }
+  else if (e.key === 'ArrowRight') { e.preventDefault(); nudgeVideo(e.shiftKey ? 30 : 10); }
+  else if (e.key === 'm' || e.key === 'M') { toggleMuteHud(); }
+  else if (e.key === 'f' || e.key === 'F') { toggleSmartFullscreen(); }
+});
 </script>
 </body>
 </html>
