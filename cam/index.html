@@ -427,6 +427,20 @@
     padding: 4px 10px; border-radius: 99px; white-space: nowrap; pointer-events: none; display: none; z-index: 20;
     font-variant-numeric: tabular-nums; box-shadow: 0 4px 14px rgba(0,0,0,0.65);
   }
+  .hud-thumb-float {
+    position: absolute; bottom: 42px; left: 50%; transform: translateX(-50%);
+    width: 168px; border-radius: 10px; overflow: hidden; display: none; pointer-events: none; z-index: 45;
+    background: #0b1220; border: 1.5px solid rgba(56,189,248,0.88);
+    box-shadow: 0 8px 24px rgba(0,0,0,0.78);
+  }
+  .hud-thumb-float img {
+    display: block; width: 100%; height: 95px; object-fit: cover; background: #0f172a;
+  }
+  .hud-thumb-float .scrub-thumb-cap {
+    padding: 3px 6px; font-size: 11px; font-weight: 800; text-align: center;
+    color: #fef3c7; background: rgba(15,23,42,0.95); white-space: nowrap;
+    font-variant-numeric: tabular-nums; overflow: hidden; text-overflow: ellipsis;
+  }
   .hud-time { font-size: 11.5px; color: #e2e8f0; font-variant-numeric: tabular-nums; white-space: nowrap; }
   .hud-live-tag { font-size: 12px; font-weight: 700; color: #f8fafc; text-shadow: 0 1px 3px rgba(0,0,0,0.85); white-space: nowrap; }
   .btn-fs-toolbar { background: #1d4ed8; border-color: #3b82f6; color: #fff; margin-left: auto; }
@@ -1009,6 +1023,7 @@
             <canvas id="hudTrackCanvas" class="hud-track-canvas"></canvas>
             <input type="range" id="hudSeekRange" min="0" max="60" step="0.5" value="0" oninput="onHudSeekInput(this.value)">
             <div class="hud-scrub-tip" id="hudScrubTip">00:00</div>
+            <div class="hud-thumb-float" id="hudThumbFloat"><img id="hudThumbImg" alt=""><div class="scrub-thumb-cap" id="hudThumbCap">00:00</div></div>
           </div>
           <span class="hud-time" id="hudTimeText">00:00</span>
           <button class="hud-pill" style="padding:4px 8px;" onclick="nudgeVideo(15)">+15s</button>
@@ -2898,7 +2913,7 @@ function drawTimeRuler(segs, currentSecVal) {
     const ss = String(sec % 60).padStart(2, '0');
     let hitSeg = segs.find(s => sec >= s.start_sec && sec <= s.end_sec) || segs[segs.length - 1];
     const rTag = hitSeg ? (hitSeg.has_sound ? ' · 🔊人声' : (hitSeg.has_motion ? ' · 🏃活动' : '')) : '';
-    const rOff = hitSeg ? Math.max(0, Math.floor((sec - hitSeg.start_sec) / 3) * 3) : 0;
+    const rOff = hitSeg ? Math.max(0, Math.floor((sec - hitSeg.start_sec) / 2) * 2) : 0;
     const todayStr = (stateData && stateData.now) ? stateData.now.slice(0, 10) : '';
     const rUrl = hitSeg ? ((API_BASE || '') + `/api/scrub_thumb?mode=recent&cam=${encodeURIComponent(currentCam)}&date=${encodeURIComponent(todayStr)}&seg=${encodeURIComponent(hitSeg.name)}&offset=${rOff}`) : '';
     const capTxt = `${hh}:${mm}:${ss}${fineLabel || rTag}`;
@@ -4107,28 +4122,95 @@ function playCloudFile(f, offsetSec) {
 
 let _lastThumbKey = '';
 let _thumbReqTid = null;
+let _lastThumbFetchTs = 0;
+let _thumbPendingUrl = '';
+let _thumbPendingImg = null;
+let _thumbPendingFloat = null;
+const _thumbLoadedSet = new Set();
+
+function _fireScrubThumbFetch(fl, im, url) {
+  if (!fl || !im || !url || fl.style.display === 'none') return;
+  _lastThumbFetchTs = Date.now();
+  if (_thumbLoadedSet.has(url)) {
+    im.src = url;
+    return;
+  }
+  const loader = new Image();
+  loader.onload = () => {
+    if (_thumbLoadedSet.size > 240) _thumbLoadedSet.clear();
+    _thumbLoadedSet.add(url);
+    if (fl.style.display !== 'none' && _thumbPendingUrl === url) {
+      im.src = url;
+    } else if (fl.style.display !== 'none' && !im.getAttribute('src')) {
+      im.src = url;
+    }
+  };
+  loader.src = url;
+}
+
 function updateScrubThumbCard(floatId, imgId, capId, xPx, boxWidth, capText, thumbUrl, keyTag) {
   const fl = document.getElementById(floatId);
   const im = document.getElementById(imgId);
   const cp = document.getElementById(capId);
   if (!fl || !im || !cp) return;
-  const clampedX = Math.max(76, Math.min(Math.max(76, boxWidth - 76), xPx));
+  const halfW = Math.min(86, Math.max(54, boxWidth * 0.28));
+  const clampedX = Math.max(halfW, Math.min(Math.max(halfW, boxWidth - halfW), xPx));
   fl.style.left = clampedX + 'px';
   cp.textContent = capText;
   fl.style.display = 'block';
   if (keyTag !== _lastThumbKey && thumbUrl) {
     _lastThumbKey = keyTag;
-    clearTimeout(_thumbReqTid);
-    _thumbReqTid = setTimeout(() => {
-      if (fl.style.display !== 'none') im.src = thumbUrl;
-    }, 180);
+    _thumbPendingUrl = thumbUrl;
+    _thumbPendingImg = im;
+    _thumbPendingFloat = fl;
+    if (_thumbLoadedSet.has(thumbUrl)) {
+      clearTimeout(_thumbReqTid);
+      im.src = thumbUrl;
+      return;
+    }
+    const elapsed = Date.now() - _lastThumbFetchTs;
+    if (elapsed >= 110) {
+      clearTimeout(_thumbReqTid);
+      _fireScrubThumbFetch(fl, im, thumbUrl);
+    } else {
+      clearTimeout(_thumbReqTid);
+      _thumbReqTid = setTimeout(() => {
+        if (_thumbPendingFloat && _thumbPendingImg && _thumbPendingUrl) {
+          _fireScrubThumbFetch(_thumbPendingFloat, _thumbPendingImg, _thumbPendingUrl);
+        }
+      }, Math.max(25, 110 - elapsed));
+    }
   }
 }
 function hideScrubThumbCard(floatId) {
   clearTimeout(_thumbReqTid);
   _lastThumbKey = '';
+  _thumbPendingUrl = '';
   const fl = document.getElementById(floatId);
   if (fl) fl.style.display = 'none';
+}
+
+function buildHudScrubThumbInfo(valSec) {
+  const base = API_BASE || '';
+  if (currentTab === 'cloud' && currentCloudFile) {
+    const selDate = (document.getElementById('dateSelect') && document.getElementById('dateSelect').value)
+      || (stateData && stateData.now ? stateData.now.slice(0, 10) : '');
+    const isDb = currentCam === '大门_小米智能门铃4Pro';
+    const step = isDb ? 1 : 5;
+    const off = Math.max(0, Math.floor((valSec || 0) / step) * step);
+    const mode = isDb ? 'doorbell' : 'cloud';
+    const url = `${base}/api/scrub_thumb?mode=${mode}&cam=${encodeURIComponent(currentCam)}&date=${encodeURIComponent(selDate)}&file=${encodeURIComponent(currentCloudFile.name)}&offset=${off}`;
+    return { url, key: `hud_c_${currentCloudFile.name}_${off}` };
+  }
+  const segs = (typeof getCamSegs === 'function') ? getCamSegs() : [];
+  const seg = (curSegIndex >= 0 && segs[curSegIndex]) ? segs[curSegIndex] : null;
+  if (seg) {
+    const todayStr = (stateData && stateData.now) ? stateData.now.slice(0, 10) : '';
+    const off = Math.max(0, Math.floor((valSec || 0) / 2) * 2);
+    const url = `${base}/api/scrub_thumb?mode=recent&cam=${encodeURIComponent(currentCam)}&date=${encodeURIComponent(todayStr)}&seg=${encodeURIComponent(seg.name)}&offset=${off}`;
+    return { url, key: `hud_r_${seg.name}_${off}` };
+  }
+  return null;
 }
 
 
@@ -5447,7 +5529,8 @@ function onHudSeekInput(val) {
   window._hudScrubEndTid = setTimeout(() => {
     hudScrubbing = false;
     const tip = document.getElementById('hudScrubTip');
-    if (tip) tip.style.display = 'none';
+    if (tip) tip.style.display = 'none'; if (typeof hideScrubThumbCard === 'function') hideScrubThumbCard('hudThumbFloat');
+    if (typeof hideScrubThumbCard === 'function') hideScrubThumbCard('hudThumbFloat');
   }, 220);
 }
 
@@ -5532,7 +5615,7 @@ function onHudSeekInput(val) {
     if (rafId) { cancelAnimationFrame(rafId); rafId = 0; }
     box.classList.remove('is-scrubbing');
     const tip = document.getElementById('hudScrubTip');
-    if (tip) tip.style.display = 'none';
+    if (tip) tip.style.display = 'none'; if (typeof hideScrubThumbCard === 'function') hideScrubThumbCard('hudThumbFloat');
     const v = pendingVal;
     pendingVal = null;
     if (commit && v !== null) {

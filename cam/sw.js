@@ -1,4 +1,4 @@
-const CACHE_NAME = 'mihome-cam-shell-v78-hl-timeline';
+const CACHE_NAME = 'mihome-cam-shell-v79-lr-scrub-thumb';
 const SHELL_ASSETS = ['./', './index.html', './apple-touch-icon.png', './header-badge-128.png'];
 
 self.addEventListener('install', event => {
