@@ -3778,12 +3778,48 @@ function fmtMmSs(sec) {
   return `${String(m).padStart(2, '0')}:${String(r).padStart(2, '0')}`;
 }
 
+let _hlTimelineReqSeq = 0;
+let _hlTimelineDeclaredDur = 0;
+
+function getScaledHighlightOffset(rawOff) {
+  const off = Math.max(0, Number(rawOff || 0));
+  const vDur = (activeVid && Number.isFinite(activeVid.duration) && activeVid.duration > 10) ? activeVid.duration : 0;
+  if (vDur > 0 && _hlTimelineDeclaredDur > 10 && Math.abs(vDur - _hlTimelineDeclaredDur) > 2.0) {
+    return Math.min(Math.max(0, vDur - 0.5), off * (vDur / _hlTimelineDeclaredDur));
+  }
+  return vDur > 0 ? Math.min(Math.max(0, vDur - 0.5), off) : off;
+}
+
+function seekActiveVideoSafe(targetSec) {
+  if (!activeVid) return;
+  const doSeek = () => {
+    const vDur = (Number.isFinite(activeVid.duration) && activeVid.duration > 0) ? activeVid.duration : 0;
+    const clamped = vDur > 0 ? Math.min(Math.max(0, vDur - 0.5), Math.max(0, targetSec)) : Math.max(0, targetSec);
+    try { activeVid.currentTime = clamped; } catch (e) {}
+    activeVid.playbackRate = playbackRateVal;
+    tryPlayVideo(activeVid);
+    highlightActiveChapterPill(clamped);
+  };
+  if (activeVid.readyState >= 1) {
+    doSeek();
+  } else {
+    const onMeta = () => {
+      activeVid.removeEventListener('loadedmetadata', onMeta);
+      doSeek();
+    };
+    activeVid.addEventListener('loadedmetadata', onMeta, { once: true });
+    tryPlayVideo(activeVid);
+  }
+}
+
 async function loadHighlightTimelineChapters(f) {
   const box = document.getElementById('highlightChaptersBox');
   const grid = document.getElementById('hlChapGrid');
   const metaEl = document.getElementById('hlChapMeta');
   const titleEl = document.getElementById('hlChapTitle');
+  const reqSeq = ++_hlTimelineReqSeq;
   currentHighlightClips = [];
+  _hlTimelineDeclaredDur = 0;
   if (!box || !grid) return;
   const isHl = Boolean(f && (f.is_highlight || (f.name && f.name.includes('_有人活动精华.mp4'))));
   if (!isHl) {
@@ -3801,16 +3837,23 @@ async function loadHighlightTimelineChapters(f) {
     : `${API_BASE}${f.url.replace(/\.mp4$/i, '.timeline.json')}`;
   try {
     const r = await fetchWithTimeout(tlUrl + (tlUrl.includes('?') ? '&' : '?') + 't=' + Date.now(), 5000);
+    if (reqSeq !== _hlTimelineReqSeq) return;
     if (!r.ok) {
       grid.innerHTML = '<span style="font-size:11.5px;color:var(--muted);">该精华片暂无独立时间轴 JSON（可直接拖动进度条播放）</span>';
       return;
     }
     const j = await r.json();
+    if (reqSeq !== _hlTimelineReqSeq) return;
     const clips = Array.isArray(j.clips) ? j.clips : [];
     currentHighlightClips = clips;
+    if (clips.length) {
+      const lastC = clips[clips.length - 1];
+      _hlTimelineDeclaredDur = Number(j.total_dur_sec || (Number(lastC.hl_offset_sec || 0) + Number(lastC.dur_sec || 0)) || 0);
+    }
     if (metaEl && j.orig_mb) {
       const savePct = Math.max(0, Math.round((1 - (j.highlight_mb || f.size_mb) / Math.max(0.1, j.orig_mb)) * 100));
-      metaEl.textContent = `${srcTag} · ${clips.length} 段精华 · ${j.highlight_mb || f.size_mb}M (省流 ${savePct}%)`;
+      const audioTag = j.audio_engine === 'DeepFilterNet3_48k' ? ' · 🎙️DFN3 48k' : '';
+      metaEl.textContent = `${srcTag} · ${clips.length} 段精华 · ${j.highlight_mb || f.size_mb}M (省流 ${savePct}%)${audioTag}`;
     }
     if (!clips.length) {
       grid.innerHTML = '<span style="font-size:11.5px;color:var(--muted);">暂无章节明细</span>';
@@ -3828,16 +3871,13 @@ async function loadHighlightTimelineChapters(f) {
       const re_ = (c.real_end || '').slice(0, 8);
       btn.textContent = `${tags.join('') || '⚡'} ${rs}-${re_} · 片内 ${fmtMmSs(c.hl_offset_sec)}`;
       btn.onclick = () => {
-        if (!activeVid) return;
-        try { activeVid.currentTime = Math.max(0, Number(c.hl_offset_sec || 0)); } catch (e) {}
-        activeVid.playbackRate = playbackRateVal;
-        tryPlayVideo(activeVid);
-        highlightActiveChapterPill(Number(c.hl_offset_sec || 0));
+        seekActiveVideoSafe(getScaledHighlightOffset(c.hl_offset_sec));
       };
       grid.appendChild(btn);
     });
-    highlightActiveChapterPill(0);
+    highlightActiveChapterPill(activeVid ? Number(activeVid.currentTime || 0) : 0);
   } catch (e) {
+    if (reqSeq !== _hlTimelineReqSeq) return;
     grid.innerHTML = '<span style="font-size:11.5px;color:var(--muted);">章节加载超时，可直接拖动下方进度条播放</span>';
   }
 }
@@ -3846,7 +3886,8 @@ function highlightActiveChapterPill(curSec) {
   if (!currentHighlightClips || !currentHighlightClips.length) return;
   let activeIdx = 0;
   for (let i = 0; i < currentHighlightClips.length; i++) {
-    if (curSec >= Number(currentHighlightClips[i].hl_offset_sec || 0) - 0.5) activeIdx = i;
+    const off = getScaledHighlightOffset(currentHighlightClips[i].hl_offset_sec);
+    if (curSec >= off - 0.5) activeIdx = i;
   }
   document.querySelectorAll('#hlChapGrid .hl-chap-btn').forEach((el, i) => {
     el.classList.toggle('cloud-playing', i === activeIdx);
