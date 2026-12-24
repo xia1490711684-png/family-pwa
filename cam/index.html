@@ -927,6 +927,132 @@
   justify-content: space-between;
   align-items: center;
 }
+
+/* === v84 Desktop Unified Pro Cockpit (Mobile <1080px untouched via display:contents) === */
+.pc-cockpit-grid, .pc-stage-col, .pc-side-col { display: contents; }
+.pc-local-bar, .pc-shortcut-bar { display: none; }
+@media (min-width: 1080px) {
+  body { max-width: 1680px; padding: 14px 22px 24px 22px; }
+  .header { margin-bottom: 10px; padding-bottom: 10px; }
+  .title { font-size: 16px; gap: 8px; }
+  .telemetry-bar { padding: 7px 14px; font-size: 12px; margin-bottom: 10px; border-radius: 10px; }
+  .tabs-bar { max-width: 720px; gap: 8px; margin-bottom: 10px; }
+  .tab-btn { padding: 9px 10px; font-size: 13px; }
+  .cam-selector { margin-bottom: 12px; gap: 8px; }
+  .pc-cockpit-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1.58fr) minmax(370px, 1fr);
+    gap: 16px;
+    align-items: start;
+  }
+  .pc-stage-col {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    position: sticky;
+    top: 12px;
+    min-width: 0;
+  }
+  .pc-side-col {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    min-width: 0;
+    max-height: calc(100vh - 148px);
+    overflow-y: auto;
+    padding-right: 4px;
+    scrollbar-width: thin;
+    scrollbar-color: rgba(148,163,184,0.35) transparent;
+  }
+  .pc-side-col::-webkit-scrollbar { width: 6px; }
+  .pc-side-col::-webkit-scrollbar-thumb { background: rgba(148,163,184,0.35); border-radius: 99px; }
+  .pc-side-col > .card, .pc-side-col > .ai-panel { margin-top: 0 !important; margin-bottom: 0 !important; }
+  .player-wrap { margin-bottom: 0 !important; border-radius: 14px; box-shadow: 0 12px 32px rgba(0,0,0,0.45); }
+  .action-strip { margin-bottom: 0 !important; flex-wrap: wrap; gap: 7px; }
+  .pc-local-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    flex-wrap: wrap;
+    background: linear-gradient(135deg, rgba(17,28,47,0.92), rgba(15,23,42,0.96));
+    border: 1px solid rgba(56,189,248,0.28);
+    border-radius: 11px;
+    padding: 9px 12px;
+    font-size: 12px;
+  }
+  .pc-local-meta { display: flex; align-items: center; gap: 8px; min-width: 0; flex: 1; flex-wrap: wrap; }
+  .pc-tier-pill {
+    background: rgba(16,185,129,0.16);
+    border: 1px solid rgba(52,211,153,0.45);
+    color: #6ee7b7;
+    padding: 2px 8px;
+    border-radius: 99px;
+    font-weight: 700;
+    font-size: 11px;
+    white-space: nowrap;
+  }
+  .pc-file-name {
+    color: #e2e8f0;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    max-width: 340px;
+  }
+  .pc-res-pill {
+    color: #38bdf8;
+    font-size: 11px;
+    font-weight: 700;
+    background: rgba(56,189,248,0.12);
+    border: 1px solid rgba(56,189,248,0.3);
+    padding: 2px 7px;
+    border-radius: 99px;
+    white-space: nowrap;
+  }
+  .pc-local-actions { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+  .pc-act-mini {
+    cursor: pointer;
+    border: 1px solid var(--border);
+    background: rgba(30,41,59,0.9);
+    color: #f1f5f9;
+    padding: 5px 10px;
+    border-radius: 8px;
+    font-size: 11.5px;
+    font-weight: 700;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    transition: all 0.12s ease;
+  }
+  .pc-act-mini:hover { background: #2563eb; border-color: #60a5fa; color: #fff; }
+  .pc-act-mini.green { background: rgba(5,150,105,0.22); border-color: rgba(16,185,129,0.55); color: #6ee7b7; }
+  .pc-act-mini.green:hover { background: #059669; color: #fff; }
+  .pc-shortcut-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    flex-wrap: wrap;
+    font-size: 11px;
+    color: #94a3b8;
+    padding: 2px 4px;
+  }
+  .pc-kbd {
+    display: inline-block;
+    background: rgba(15,23,42,0.9);
+    border: 1px solid rgba(148,163,184,0.3);
+    border-radius: 4px;
+    padding: 1px 5px;
+    font-family: ui-monospace, Consolas, monospace;
+    color: #cbd5e1;
+    font-size: 10.5px;
+    margin: 0 2px;
+  }
+  .ios-tip { margin-top: 12px; font-size: 11.5px; }
+}
+
 </style>
 </head>
 <body>
@@ -964,6 +1090,8 @@
   <div id="turboDirectBanner" onclick="onNetBadgeClick()" style="display:none;cursor:pointer;background:linear-gradient(90deg,#059669,#10b981);color:#fff;padding:9px 12px;border-radius:10px;font-size:13px;font-weight:800;margin-bottom:9px;text-align:center;box-shadow:0 4px 14px rgba(16,185,129,0.38);">
     ⚡ 检测到本机国内毫秒级直连通道可用 — 点此一键切入 0.2 秒极速 2K 原画！
   </div>
+  <div class="pc-cockpit-grid">
+  <div class="pc-stage-col">
   <!-- Video Player (Dual-Hot Hardware Decoder Engine!) -->
   <div class="player-wrap" id="playerWrap" data-fit="contain">
     <div class="loading-toast" id="loadingToast">⚡ 正在连接原画流...</div>
@@ -1049,6 +1177,24 @@
     <button class="act-btn primary" id="xiaoaiStatusPill" style="display:none !important;" onclick="showXiaoaiBridgeInfo()">🎙️ 小爱Pro</button>
     <button class="act-btn" id="dlFullSegBtn" onclick="downloadCurrentVideo()">⬇️ 下载原片</button>
   </div>
+  <div class="pc-local-bar" id="pcLocalBar">
+    <div class="pc-local-meta">
+      <span class="pc-tier-pill" id="pcTierPill">💾 本地直读就绪</span>
+      <span class="pc-file-name" id="pcFileName" title="">等待加载视频...</span>
+      <span class="pc-res-pill" id="pcResPill" style="display:none;">2K</span>
+    </div>
+    <div class="pc-local-actions">
+      <button class="pc-act-mini green" onclick="openCurrentVideoLocal('play')" title="调用本机默认播放器无损硬解播放当前视频">▶ 本机播放器</button>
+      <button class="pc-act-mini" onclick="openCurrentVideoLocal('reveal')" title="在 Windows 资源管理器中定位当前视频文件">📂 定位文件</button>
+      <button class="pc-act-mini" onclick="openLocalStorageFolder('48h')" title="打开 F:\小米监控_近48小时原视频">💾 F盘48h原画</button>
+    </div>
+  </div>
+  <div class="pc-shortcut-bar">
+    <span>⌨️ 快捷键：<span class="pc-kbd">Space</span>播放/暂停 <span class="pc-kbd">←/→</span>±10秒 <span class="pc-kbd">1/2/3</span>切镜头 <span class="pc-kbd">F</span>全屏</span>
+    <span id="pcLocalPathHint" style="color:#64748b;">桌面直连本机 F 盘 48h 2K 原画 &amp; H 盘 30 天精华</span>
+  </div>
+  </div><!-- /.pc-stage-col -->
+  <div class="pc-side-col">
   <!-- v60 AI Smart Events Panel (YOLOv8n Person/Pet + Silero VAD v5 + SenseVoice Chinese ASR) -->
   <div class="ai-panel" id="panelAi" style="display:none;">
     <div class="ai-engine-bar">
@@ -1250,8 +1396,10 @@
     </div>
   </div>
 
+  </div><!-- /.pc-side-col -->
+  </div><!-- /.pc-cockpit-grid -->
   <div class="ios-tip">
-    🕒 <b>全屋 2K 精简回看版 v73（AI双帧精准人形 + 频谱降噪清晰人声）</b>：打开即看最近 2 小时 1 分钟分段回看，一键切换 F 盘 48h 真 2K 原画、云盘/队列 2K 剪辑精华（含北京时间章节）与 AI 事件/大门门铃。
+    🕒 <b>全屋 2K 统一回看版 v84（真 2K 零损直录 · 手机/桌面同源 · 桌面直读 F 盘原画）</b>：打开即看最近 2 小时 1 分钟分段回看，一键切换 F 盘 48h 真 2K 原画、云盘/队列 2K 剪辑精华（含北京时间章节）与 AI 事件/大门门铃。
   </div>
 
 <script>
@@ -6690,5 +6838,120 @@ document.addEventListener('keydown', (e) => {
   else if (e.key === 'f' || e.key === 'F') { toggleSmartFullscreen(); }
 });
 </script>
+
+<script>
+// === v84 Desktop Unified Local Direct-Read Controller ===
+(function() {
+  function isLocalDesktop() {
+    const h = location.hostname || '';
+    return h === '127.0.0.1' || h === 'localhost' || h === '::1';
+  }
+  function getActiveVideoEl() {
+    const va = document.getElementById('videoA');
+    const vb = document.getElementById('videoB');
+    if (vb && parseFloat(getComputedStyle(vb).opacity || '0') > 0.5 && (vb.currentSrc || vb.src)) return vb;
+    return va || vb;
+  }
+  function getCurrentRelUrl() {
+    const v = getActiveVideoEl();
+    const raw = (v && (v.currentSrc || v.src)) || '';
+    if (!raw) return '';
+    try {
+      const u = new URL(raw, location.href);
+      return u.pathname;
+    } catch (e) {
+      return raw;
+    }
+  }
+  let _lastQueriedRel = '';
+  async function syncPcLocalBar() {
+    const bar = document.getElementById('pcLocalBar');
+    if (!bar) return;
+    const v = getActiveVideoEl();
+    const rel = getCurrentRelUrl();
+    const resEl = document.getElementById('pcResPill');
+    if (resEl && v && v.videoWidth > 0 && v.videoHeight > 0) {
+      resEl.textContent = v.videoWidth + '×' + v.videoHeight;
+      resEl.style.display = 'inline-block';
+    }
+    if (!rel || (!rel.startsWith('/staging/') && !rel.startsWith('/archive/'))) return;
+    const fnameEl = document.getElementById('pcFileName');
+    const tierEl = document.getElementById('pcTierPill');
+    const hintEl = document.getElementById('pcLocalPathHint');
+    let decodedName = '';
+    try { decodedName = decodeURIComponent(rel.split('/').pop() || ''); } catch (e) { decodedName = rel.split('/').pop() || ''; }
+    if (fnameEl) { fnameEl.textContent = decodedName || rel; fnameEl.title = decodedName || rel; }
+    if (rel === _lastQueriedRel) return;
+    _lastQueriedRel = rel;
+    if (!isLocalDesktop()) {
+      if (tierEl) tierEl.textContent = rel.startsWith('/staging/') ? '⚡ 近2h切片' : (decodedName.includes('精华') ? '✨ 2K精华' : '🎬 48h原画');
+      return;
+    }
+    try {
+      const base = (typeof API_BASE !== 'undefined' && API_BASE) ? API_BASE : '';
+      const r = await fetch(`${base}/api/open_local_file?mode=info&url=${encodeURIComponent(rel)}`);
+      if (!r.ok) return;
+      const d = await r.json();
+      if (d && d.ok) {
+        if (tierEl) tierEl.textContent = d.tier_label || '💾 本地直读';
+        if (fnameEl && d.name) {
+          fnameEl.textContent = d.name + (d.size_mb ? ` (${d.size_mb} MB)` : '');
+          fnameEl.title = d.local_path || d.name;
+        }
+        if (hintEl && d.local_path) hintEl.textContent = d.local_path;
+      }
+    } catch (e) {}
+  }
+
+  window.openCurrentVideoLocal = async function(mode) {
+    if (!isLocalDesktop()) {
+      alert('本机直开功能仅在台式机本地访问（127.0.0.1）时可用；手机/远程请直接点「下载原片」或「截30秒」。');
+      return;
+    }
+    const rel = getCurrentRelUrl();
+    if (!rel || (!rel.startsWith('/staging/') && !rel.startsWith('/archive/'))) {
+      if (typeof openInWMP === 'function') { openInWMP(); return; }
+      return;
+    }
+    try {
+      const base = (typeof API_BASE !== 'undefined' && API_BASE) ? API_BASE : '';
+      const r = await fetch(`${base}/api/open_local_file?mode=${encodeURIComponent(mode || 'play')}&url=${encodeURIComponent(rel)}`);
+      const d = await r.json();
+      if (!d || !d.ok) alert('打开本地文件失败：' + ((d && d.error) || '文件不存在'));
+    } catch (e) {
+      alert('请求本机接口失败：' + e);
+    }
+  };
+
+  window.openLocalStorageFolder = async function(tier) {
+    if (!isLocalDesktop()) {
+      alert('打开本地目录仅在台式机本机访问时可用。');
+      return;
+    }
+    try {
+      const base = (typeof API_BASE !== 'undefined' && API_BASE) ? API_BASE : '';
+      await fetch(`${base}/api/open_local_folder?tier=${encodeURIComponent(tier || '48h')}`);
+    } catch (e) {}
+  };
+
+  ['videoA', 'videoB'].forEach(id => {
+    const el = document.getElementById(id);
+    if (!el) return;
+    ['loadedmetadata', 'play', 'playing'].forEach(ev => el.addEventListener(ev, syncPcLocalBar));
+  });
+  setInterval(syncPcLocalBar, 2500);
+
+  // Desktop quick camera switch keys 1/2/3 (safe when not typing in input)
+  document.addEventListener('keydown', (e) => {
+    const tag = (e.target && e.target.tagName || '').toUpperCase();
+    if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
+    if (e.ctrlKey || e.metaKey || e.altKey) return;
+    if (e.key === '1' && typeof selectCam === 'function') { selectCam('客厅_小米摄像机2K', 0); }
+    else if (e.key === '2' && typeof selectCam === 'function') { selectCam('餐厅_小米摄像机2K', 1); }
+    else if (e.key === '3' && typeof selectCam === 'function') { selectCam('大门_小米智能门铃4Pro', 2); }
+  });
+})();
+</script>
+
 </body>
 </html>
