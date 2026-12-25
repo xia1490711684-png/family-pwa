@@ -1507,7 +1507,7 @@
   </div><!-- /.pc-side-col -->
   </div><!-- /.pc-cockpit-grid -->
   <div class="ios-tip">
-    🕒 <b>全屋 2K 统一回看版 v91（真 2K 零损直录 · 手机/桌面同源 · 桌面直读 F 盘原画）</b>：打开即看最近 2 小时 1 分钟分段回看，一键切换 F 盘 48h 真 2K 原画、云盘/队列 2K 剪辑精华（含北京时间章节）与 AI 事件/大门门铃。
+    🕒 <b>全屋 2K 统一回看版 v92（真 2K 零损直录 · 手机/桌面同源 · 桌面直读 F 盘原画）</b>：打开即看最近 2 小时 1 分钟分段回看，一键切换 F 盘 48h 真 2K 原画、云盘/队列 2K 剪辑精华（含北京时间章节）与 AI 事件/大门门铃。
   </div>
 
 <script>
@@ -2526,6 +2526,12 @@ function switchTab(tab, subMode) {
     currentCloudFile = null;
     const pcTierRec = document.getElementById('pcTierPill');
     if (pcTierRec) pcTierRec.textContent = '⚡ 近2h切片';
+    const pcFnRec = document.getElementById('pcFileName');
+    if (pcFnRec) { pcFnRec.textContent = '⏳ 正在加载近2h切片...'; pcFnRec.title = ''; }
+    const seekR0 = document.getElementById('hudSeekRange');
+    if (seekR0) seekR0.value = 0;
+    const timeT0 = document.getElementById('hudTimeText');
+    if (timeT0) timeT0.textContent = '00:00 / 00:00';
     const segs = getCamSegs();
     if (segs.length > 0) playSegmentAt(curSegIndex >= 0 && curSegIndex < segs.length ? curSegIndex : segs.length - 1, 0);
     else fetchState();
@@ -2602,6 +2608,10 @@ function selectCam(camName, idx) {
     if (typeof hideCodecWarn === 'function') hideCodecWarn();
     const pcFnReset = document.getElementById('pcFileName');
     if (pcFnReset) { pcFnReset.textContent = '切换镜头中...'; pcFnReset.title = ''; }
+    const seekRCam = document.getElementById('hudSeekRange');
+    if (seekRCam) seekRCam.value = 0;
+    const timeTCam = document.getElementById('hudTimeText');
+    if (timeTCam) timeTCam.textContent = '00:00 / 00:00';
     const pcResReset = document.getElementById('pcResPill');
     if (pcResReset) pcResReset.style.display = 'none';
     const fGrid = document.getElementById('cloudFileGrid');
@@ -3324,6 +3334,10 @@ function playSegmentAt(idx, offsetSec) {
   if (tSpec) tSpec.textContent = `正在回放: ${currentCam.slice(0, 2)} 近2h ${segs[idx].start_hms}`;
   const pcFn = document.getElementById('pcFileName');
   if (pcFn) { pcFn.textContent = segs[idx].name || segs[idx].start_hms; pcFn.title = segs[idx].name || ''; }
+  const seekRSeg = document.getElementById('hudSeekRange');
+  if (seekRSeg) seekRSeg.value = 0;
+  const timeTSeg = document.getElementById('hudTimeText');
+  if (timeTSeg) timeTSeg.textContent = '00:00 / 00:00';
 
   _waitingRecentTail = false;
   activeVid.onended = null;
@@ -3824,6 +3838,15 @@ async function loadCloudArchive(cam, dateStr, autoPlayLatest, userPickedDate) {
 
 function onCloudDateChange() {
   const d = document.getElementById('cloudDateSelect').value;
+  const modeTxt = (cloudViewMode === 'highlight') ? '2K 剪辑精华' : '本地 48h 原画';
+  const tSpec = document.getElementById('teleSpec');
+  if (tSpec && d) tSpec.textContent = `⏳ 正在加载 ${d} ${modeTxt}...`;
+  const pcFn = document.getElementById('pcFileName');
+  if (pcFn && d) { pcFn.textContent = `⏳ 正在加载 ${d}...`; pcFn.title = ''; }
+  const subHint = document.getElementById('cloudSubHint');
+  if (subHint && d) { subHint.style.display = 'block'; subHint.textContent = `⏳ 正在加载 ${d} ${modeTxt}列表...`; }
+  const fGrid = document.getElementById('cloudFileGrid');
+  if (fGrid && d) fGrid.innerHTML = `<span style="font-size:12px;color:var(--muted);">⏳ 正在加载 ${d} 录像...</span>`;
   loadCloudArchive(currentCam, d, true, true);
 }
 
@@ -5715,12 +5738,20 @@ window.dismissCodecWarn = function(ev) {
   _codecWarnDismissed = true;
   window.hideCodecWarn();
 };
+let _lastStageTouchTs = 0;
 if (playerWrapEl) {
-  playerWrapEl.addEventListener('mouseenter', () => { _hudMouseInside = true; playerWrapEl.classList.remove('hud-hidden'); });
-  playerWrapEl.addEventListener('mouseleave', () => { _hudMouseInside = false; bumpHudTimer(); });
+  playerWrapEl.addEventListener('mouseenter', () => {
+    if (IS_MOBILE || (Date.now() - _lastStageTouchTs < 900)) return;
+    _hudMouseInside = true;
+    playerWrapEl.classList.remove('hud-hidden');
+  });
+  playerWrapEl.addEventListener('mouseleave', () => {
+    if (IS_MOBILE || (Date.now() - _lastStageTouchTs < 900)) return;
+    _hudMouseInside = false;
+  });
   playerWrapEl.addEventListener('click', (e) => {
+    if (IS_MOBILE || e.pointerType === 'touch' || (Date.now() - _lastStageTouchTs < 900)) return;
     if (e.target && e.target.closest && e.target.closest('.hud-bar, .db-lens-pill, .codec-warn-banner, .dual-cam-pill, .dual-fs-pill, button, input')) return;
-    if (e.pointerType === 'touch') return;
     togglePlayPause();
   });
 }
@@ -5811,9 +5842,13 @@ function syncHudControls() {
   if (showSeek && activeVid && !hudScrubbing) {
     const dur = (currentTab === 'cloud') ? getCloudVirtualDuration() : ((isFinite(activeVid.duration) && activeVid.duration > 0) ? activeVid.duration : 0);
     const ct = (currentTab === 'cloud') ? getCloudVirtualTime() : (activeVid.currentTime || 0);
-    if (seekRange && dur > 0) {
-      seekRange.max = dur;
-      seekRange.value = Math.min(dur, ct);
+    if (seekRange) {
+      if (dur > 0) {
+        seekRange.max = dur;
+        seekRange.value = Math.min(dur, ct);
+      } else {
+        seekRange.value = 0;
+      }
     }
     if (timeTxt) {
       timeTxt.textContent = dur > 0 ? `${formatSec(ct)} / ${formatSec(dur)}` : '00:00 / 00:00';
@@ -6118,6 +6153,7 @@ function mapScreenDeltaToStage(dxScreen, dyScreen) {
   let touchStartY = 0;
   let touchStartTs = 0;
   let lastTapTs = 0;
+  let _wasHudHiddenAtTap = false;
   let singleTapTid = null;
   let holdSpeedTid = null;
   const holdBadgeEl = document.getElementById('holdSpeedBadge');
@@ -6182,6 +6218,8 @@ function mapScreenDeltaToStage(dxScreen, dyScreen) {
       pinchStartZoom = fsZoom;
       bumpHudTimer();
     } else if (e.touches.length === 1) {
+      _lastStageTouchTs = Date.now();
+      _wasHudHiddenAtTap = !!(playerWrapEl && playerWrapEl.classList.contains('hud-hidden'));
       stopHoldSpeed();
       touchMoved = false;
       touchStartX = panLastX = e.touches[0].clientX;
@@ -6290,11 +6328,13 @@ function mapScreenDeltaToStage(dxScreen, dyScreen) {
         const tapTarget = e.target;
         const tapX = chSingle ? chSingle.clientX : 0;
         const tapY = chSingle ? chSingle.clientY : 0;
+        _lastStageTouchTs = Date.now();
+        const shouldShowOnTap = _wasHudHiddenAtTap;
         singleTapTid = setTimeout(() => {
           singleTapTid = null;
           if (!playerWrapEl) return;
-          // v91: Tap once to show buttons (stay visible), tap again to hide buttons
-          if (playerWrapEl.classList.contains('hud-hidden')) {
+          // v92: Use HUD state captured at touchstart so iOS synthetic mouseenter/click never flips it back
+          if (shouldShowOnTap) {
             bumpHudTimer();
           } else {
             if (hudHideTimer) { clearTimeout(hudHideTimer); hudHideTimer = null; }
