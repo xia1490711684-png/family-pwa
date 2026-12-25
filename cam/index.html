@@ -175,7 +175,7 @@
   .player-wrap.doorbell-split video {
     position: relative !important; width: 100% !important; height: calc(50% - 1.5px) !important;
     opacity: 1 !important; pointer-events: auto !important; transition: none !important;
-    object-fit: cover !important; background: #000;
+    object-fit: contain !important; background: #000;
   }
   .player-wrap.doorbell-split.db-zoom-top #videoA { height: 100% !important; object-fit: contain !important; }
   .player-wrap.doorbell-split.db-zoom-top #videoB { display: none !important; }
@@ -190,10 +190,11 @@
   .db-split-badges { display: none; position: absolute; inset: 0; z-index: 19; pointer-events: none; }
   .player-wrap.doorbell-split .db-split-badges { display: block; }
   .db-lens-pill {
-    pointer-events: auto; position: absolute; right: 10px; left: auto;
-    background: rgba(8,15,28,0.72); border: 1px solid rgba(56,189,248,0.45); color: #e0f2fe;
-    padding: 3px 9px; border-radius: 99px; font-size: 11px; font-weight: 700; cursor: pointer;
+    pointer-events: auto; position: absolute; right: 10px; left: auto; max-width: calc(100% - 20px);
+    background: rgba(8,15,28,0.78); border: 1px solid rgba(56,189,248,0.45); color: #e0f2fe;
+    padding: 4px 10px; border-radius: 99px; font-size: 11px; font-weight: 700; cursor: pointer;
     backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px);
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
   }
   #dbPillTop { top: 10px; }
   #dbPillBot { top: calc(50% + 10px); border-color: rgba(52,211,153,0.5); color: #d1fae5; }
@@ -310,8 +311,11 @@
   .m-chip.playing { background: var(--accent) !important; border-color: #60a5fa !important; color: #fff !important; font-weight: 700; }
   .m-chip.cloud-playing { background: var(--purple) !important; border-color: #a78bfa !important; color: #fff !important; font-weight: 700; }
 
+  select, input, textarea {
+    font-size: 16px;
+  }
   select, input[type=time] {
-    background: #0b1426; border: 1px solid var(--border); color: #fff; padding: 6px 10px; border-radius: 7px; font-size: 13px;
+    background: #0b1426; border: 1px solid var(--border); color: #fff; padding: 5px 10px; border-radius: 7px; font-size: 16px;
   }
   .ios-tip { font-size: 12px; color: var(--muted); text-align: center; padding: 8px; border-top: 1px solid var(--border); margin-top: 8px; line-height: 1.5; }
   @media (min-width: 800px) { .only-pc { display: inline-flex !important; } }
@@ -353,6 +357,25 @@
   }
   .player-wrap.hud-hidden .hud-layer { opacity: 0; }
   .player-wrap.hud-hidden .hud-bar { pointer-events: none !important; }
+  .player-wrap.fs-active.hud-hidden .hud-layer { opacity: 1; }
+  .player-wrap.fs-active.hud-hidden .hud-top > .hud-group:last-child,
+  .player-wrap.fs-active.hud-hidden .hud-top > .hud-group:first-child > :not(#fsExitBtn),
+  .player-wrap.fs-active.hud-hidden .hud-bottom { opacity: 0; pointer-events: none !important; transition: opacity 0.22s ease; }
+  .player-wrap.fs-active.hud-hidden #fsExitBtn { opacity: 0.78 !important; pointer-events: auto !important; }
+  .codec-warn-banner {
+    display: none; position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%);
+    z-index: 34; max-width: min(92%, 440px); padding: 14px 16px; border-radius: 14px;
+    background: rgba(15, 23, 42, 0.94); border: 1px solid rgba(251, 191, 36, 0.65);
+    color: #f8fafc; text-align: center; box-shadow: 0 10px 30px rgba(0,0,0,0.65);
+    backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+  }
+  .codec-warn-title { font-size: 13.5px; font-weight: 800; color: #fde68a; margin-bottom: 6px; }
+  .codec-warn-desc { font-size: 12px; color: #cbd5e1; line-height: 1.5; margin-bottom: 10px; }
+  .codec-warn-actions { display: flex; justify-content: center; gap: 8px; flex-wrap: wrap; }
+  .codec-warn-btn {
+    cursor: pointer; border: 1px solid rgba(56,189,248,0.55); background: rgba(30,58,138,0.85);
+    color: #fff; border-radius: 8px; padding: 6px 12px; font-size: 12px; font-weight: 700;
+  }
 
   .hud-bar {
     pointer-events: auto; display: flex; align-items: center; justify-content: space-between; gap: 6px; padding: 8px 12px;
@@ -376,8 +399,8 @@
   .player-wrap:not(.fs-active) #hudSpdBtn { display: none; }
   #exactTimeInput {
     background: rgba(15,23,42,0.85); color: #e2e8f0; border: 1px solid var(--border);
-    border-radius: 99px; padding: 3px 8px; font-size: 11.5px; font-weight: 700;
-    color-scheme: dark; max-width: 92px; height: 26px; font-variant-numeric: tabular-nums;
+    border-radius: 99px; padding: 2px 8px; font-size: 16px; font-weight: 700;
+    color-scheme: dark; max-width: 116px; height: 30px; font-variant-numeric: tabular-nums;
   }
   .player-wrap.fs-active .hud-bottom {
     padding: 16px max(var(--fs-side-pad), env(safe-area-inset-left), env(safe-area-inset-right)) max(14px, env(safe-area-inset-bottom)) max(var(--fs-side-pad), env(safe-area-inset-left), env(safe-area-inset-right));
@@ -958,7 +981,7 @@
     flex-direction: column;
     gap: 10px;
     min-width: 0;
-    max-height: calc(100vh - 148px);
+    max-height: calc(100dvh - 148px);
     overflow-y: auto;
     padding-right: 4px;
     scrollbar-width: thin;
@@ -967,7 +990,8 @@
   .pc-side-col::-webkit-scrollbar { width: 6px; }
   .pc-side-col::-webkit-scrollbar-thumb { background: rgba(148,163,184,0.35); border-radius: 99px; }
   .pc-side-col > .card, .pc-side-col > .ai-panel { margin-top: 0 !important; margin-bottom: 0 !important; }
-  .player-wrap { margin-bottom: 0 !important; border-radius: 14px; box-shadow: 0 12px 32px rgba(0,0,0,0.45); }
+  .player-wrap { margin-bottom: 0 !important; border-radius: 14px; box-shadow: 0 12px 32px rgba(0,0,0,0.45); max-height: min(68dvh, 600px); }
+  .player-wrap.doorbell-split, .player-wrap.doorbell-split.doorbell-merged { aspect-ratio: auto !important; height: min(66dvh, 580px) !important; max-height: min(66dvh, 580px) !important; }
   .action-strip { margin-bottom: 0 !important; flex-wrap: wrap; gap: 7px; }
   .pc-local-bar {
     display: flex;
@@ -1068,7 +1092,7 @@
 
   <div class="telemetry-bar" id="telemetryBar">
     <span class="telemetry-ok"><span class="pulse-dot"></span><span id="teleHealth">近2小时实时分段 · 本地48h无损 + 云盘2K精华</span></span>
-    <span id="teleSpec">默认直达近2小时 · 去直播极速省流</span>
+    <span id="teleSpec">默认直达近2小时 · 2K 原画极速回看</span>
   </div>
 
   <!-- Playback-Only Functional Tabs (v71: 近2小时 First & Default) -->
@@ -1095,6 +1119,15 @@
   <!-- Video Player (Dual-Hot Hardware Decoder Engine!) -->
   <div class="player-wrap" id="playerWrap" data-fit="contain">
     <div class="loading-toast" id="loadingToast">⚡ 正在连接原画流...</div>
+    <div class="codec-warn-banner" id="codecWarnBanner">
+      <div class="codec-warn-title" id="codecWarnTitle">⚠️ 当前浏览器无法硬解 2K H.265(HEVC) 画面</div>
+      <div class="codec-warn-desc" id="codecWarnDesc">音频可播但无画面，属桌面浏览器缺少 HEVC 扩展。请用本机播放器、下载原片或在 iPhone Safari 直接观看。</div>
+      <div class="codec-warn-actions">
+        <button class="codec-warn-btn" onclick="openCurrentVideoLocal('play')">▶ 本机播放器</button>
+        <button class="codec-warn-btn" onclick="downloadCurrentVideo()">⬇️ 下载原片</button>
+        <button class="codec-warn-btn" style="background:rgba(51,65,85,0.85);border-color:rgba(148,163,184,0.4);" onclick="hideCodecWarn()">关闭提示</button>
+      </div>
+    </div>
     <div class="live-corner-pill" id="liveCornerPill" style="display:none!important;">
       <span id="cornerTelemetryText">2K 回看</span>
     </div>
@@ -1129,7 +1162,6 @@
           <button class="hud-pill" id="fsCam2" onclick="selectCam('大门_小米智能门铃4Pro', 2)">🚪 门铃</button>
         </div>
         <div class="hud-group">
-          <button class="hud-pill" onclick="captureSnapshot()">📸 抓拍</button>
           <button class="hud-pill" onclick="exportSmartClip(30)">✂️ 30s</button>
           <button class="hud-pill" id="fsIntercomBtn" onclick="toggleIntercomCall(false)" style="display:none !important;">📞 对讲</button>
           <button class="hud-pill" id="fsListenBtn" onclick="togglePureHdListen()" style="display:none !important;">🎧 直听</button>
@@ -1169,7 +1201,6 @@
   <div class="action-strip">
     <button class="act-btn intercom-btn-call" id="intercomCallBtn" style="display:none !important;" onclick="toggleIntercomCall(false)">📞 语音对讲</button>
     <button class="act-btn" id="hdDirectListenBtn" style="display:none !important;" onclick="togglePureHdListen()">🎧 超清直听</button>
-    <button class="act-btn primary" onclick="captureSnapshot()">📸 2K抓拍</button>
     <button class="act-btn" id="dlClipBtn" onclick="exportSmartClip(30)">✂️ 截30秒</button>
     <button class="act-btn primary" id="voiceBoostBtn" onclick="toggleVoiceBoost()">💎 纯净人声: 开</button>
     <button class="act-btn primary" id="aiOverlayToggleBtn" style="display:none !important;" onclick="toggleAiOverlay()">🎯 AI框: 开</button>
@@ -1399,7 +1430,7 @@
   </div><!-- /.pc-side-col -->
   </div><!-- /.pc-cockpit-grid -->
   <div class="ios-tip">
-    🕒 <b>全屋 2K 统一回看版 v84（真 2K 零损直录 · 手机/桌面同源 · 桌面直读 F 盘原画）</b>：打开即看最近 2 小时 1 分钟分段回看，一键切换 F 盘 48h 真 2K 原画、云盘/队列 2K 剪辑精华（含北京时间章节）与 AI 事件/大门门铃。
+    🕒 <b>全屋 2K 统一回看版 v85（真 2K 零损直录 · 手机/桌面同源 · 桌面直读 F 盘原画）</b>：打开即看最近 2 小时 1 分钟分段回看，一键切换 F 盘 48h 真 2K 原画、云盘/队列 2K 剪辑精华（含北京时间章节）与 AI 事件/大门门铃。
   </div>
 
 <script>
@@ -1420,7 +1451,7 @@ const CAMS_2K = ['客厅_小米摄像机2K', '餐厅_小米摄像机2K'];
 const IS_CLOUD_SHELL = window.location.hostname.endsWith('github.io');
 const IS_MOBILE = /iPhone|iPad|iPod|Android/i.test(navigator.userAgent);
 const EMBEDDED_TUNNEL = 'https://starhome73.cpolar.top';
-const EMBEDDED_IPV6 = 'http://[240e:363:3d4b:f700:f154:86e4:1ee3:946]:47822';
+const EMBEDDED_IPV6 = 'http://[240e:363:3d4b:f700:7b:a650:d223:f442]:47822';
 const EMBEDDED_TAILSCALE = 'https://home-2k-nvr.tail9aab94.ts.net';
 const NTFY_TOPIC = 'xia_mihome_2k_nvr_dd39c79a';
 const _cachedApiBase = localStorage.getItem('nvr_api_base') || '';
@@ -1640,8 +1671,8 @@ function toggleDoorbellLensZoom(which) {
       pw.classList.remove('db-zoom-top', 'db-zoom-bot');
       pw.classList.add(which === 'top' ? 'db-zoom-top' : 'db-zoom-bot');
     }
-    if (pTop) pTop.textContent = (which === 'top') ? '⬆️ 上摄原画中 (点此恢复双摄)' : '⬆️ 上摄 · 走廊主镜';
-    if (pBot) pBot.textContent = (which === 'bot') ? '⬇️ 下摄原画中 (点此恢复双摄)' : '⬇️ 下摄 · 地面快递';
+    if (pTop) pTop.textContent = (which === 'top') ? '↩️ 恢复双摄' : '⬆️ 上摄';
+    if (pBot) pBot.textContent = (which === 'bot') ? '↩️ 恢复双摄' : '⬇️ 下摄';
   }
 }
 
@@ -2374,22 +2405,36 @@ function switchTab(tab, subMode) {
     return;
   }
 
+  if (typeof hideCodecWarn === 'function') hideCodecWarn();
   if (tab === 'recent') {
     destroyAllHls();
+    currentCloudFile = null;
     const segs = getCamSegs();
     if (segs.length > 0) playSegmentAt(curSegIndex >= 0 && curSegIndex < segs.length ? curSegIndex : segs.length - 1, 0);
     else fetchState();
   } else if (tab === 'cloud') {
     destroyAllHls();
     const curSelDate = (document.getElementById('cloudDateSelect') && document.getElementById('cloudDateSelect').value) || '';
-    if (cloudData && cloudData.cam === currentCam && (!curSelDate || cloudData.selected_date === curSelDate)) {
-      renderCloudFiles();
-      const filtered = getFilteredCloudFiles();
-      if (filtered.length > 0 && (!currentCloudFile || !filtered.some(x => x.name === currentCloudFile.name))) {
-        playCloudFile(filtered[filtered.length - 1], 0);
+    if (cloudData && cloudData.cam === currentCam) {
+      populateCloudDateSelect();
+      const validSel = (document.getElementById('cloudDateSelect') && document.getElementById('cloudDateSelect').value) || '';
+      if (!validSel || cloudData.selected_date === validSel) {
+        renderCloudFiles();
+        const filtered = getFilteredCloudFiles();
+        if (filtered.length > 0) {
+          if (!currentCloudFile || !filtered.some(x => x.name === currentCloudFile.name)) {
+            playCloudFile(filtered[filtered.length - 1], 0);
+          }
+        } else {
+          clearCloudPlayerEmpty(cloudData.selected_date || validSel);
+        }
+      } else {
+        loadCloudArchive(currentCam, validSel, true, false);
       }
     } else {
-      loadCloudArchive(currentCam, curSelDate, true);
+      const fGrid = document.getElementById('cloudFileGrid');
+      if (fGrid) fGrid.innerHTML = '<span style="font-size:12px;color:var(--muted);">⏳ 正在加载当前房间录像...</span>';
+      loadCloudArchive(currentCam, '', true, false);
     }
   }
 }
@@ -2424,6 +2469,17 @@ function selectCam(camName, idx) {
   currentCam = camName;
   curSegIndex = -1;
   _waitingRecentTail = false;
+  if (prevCam !== camName) {
+    cloudData = null;
+    currentCloudFile = null;
+    if (typeof hideCodecWarn === 'function') hideCodecWarn();
+    const fGrid = document.getElementById('cloudFileGrid');
+    if (fGrid) fGrid.innerHTML = '<span style="font-size:12px;color:var(--muted);">⏳ 正在加载当前房间录像...</span>';
+    const hlGrid = document.getElementById('highlightsGrid');
+    if (hlGrid) hlGrid.innerHTML = '';
+    const chapBox = document.getElementById('highlightChaptersBox');
+    if (chapBox) chapBox.style.display = 'none';
+  }
   document.getElementById('camBtn0').classList.toggle('active', idx === 0);
   document.getElementById('camBtn1').classList.toggle('active', idx === 1);
   document.getElementById('camBtn2').classList.toggle('active', idx === 2);
@@ -3055,9 +3111,15 @@ function playSegmentAt(idx, offsetSec) {
   destroyAllHls();
   curSegIndex = idx;
   updatePanelsVisibility();
+  currentCloudFile = null;
+  if (typeof hideCodecWarn === 'function') hideCodecWarn();
   const badge = document.getElementById('modeBadge');
   badge.textContent = `🕒 回放 ${segs[idx].start_hms}`;
   badge.style.background = '#3b82f6';
+  const tSpec = document.getElementById('teleSpec');
+  if (tSpec) tSpec.textContent = `正在回放: ${currentCam.slice(0, 2)} 近2h ${segs[idx].start_hms}`;
+  const pcFn = document.getElementById('pcFileName');
+  if (pcFn) { pcFn.textContent = segs[idx].name || segs[idx].start_hms; pcFn.title = segs[idx].name || ''; }
 
   _waitingRecentTail = false;
   activeVid.onended = null;
@@ -3127,8 +3189,14 @@ function playSegmentAt(idx, offsetSec) {
   };
   renderTimeline();
   const activeChip = document.querySelector('#minuteGrid .m-chip.playing');
-  if (activeChip && typeof activeChip.scrollIntoView === 'function') {
-    try { activeChip.scrollIntoView({ block: 'nearest', inline: 'nearest', behavior: 'smooth' }); } catch (e) {}
+  const mGridEl = document.getElementById('minuteGrid');
+  if (activeChip && mGridEl && mGridEl.scrollHeight > mGridEl.clientHeight) {
+    try {
+      const topOff = activeChip.offsetTop - mGridEl.offsetTop;
+      if (topOff < mGridEl.scrollTop || topOff > mGridEl.scrollTop + mGridEl.clientHeight - 36) {
+        mGridEl.scrollTop = Math.max(0, topOff - 12);
+      }
+    } catch (e) {}
   }
 }
 
@@ -3438,7 +3506,47 @@ function formatDoorbellLabel(rawName) {
   return `🚪 门前动态 ${hms}`;
 }
 
-async function loadCloudArchive(cam, dateStr, autoPlayLatest) {
+function getModeCloudDates() {
+  if (!cloudData) return [];
+  if (currentCam === '大门_小米智能门铃4Pro') return cloudData.dates || [];
+  if (cloudViewMode === 'local' && Array.isArray(cloudData.local_dates) && cloudData.local_dates.length > 0) {
+    return cloudData.local_dates;
+  }
+  if (cloudViewMode === 'highlight' && Array.isArray(cloudData.highlight_dates) && cloudData.highlight_dates.length > 0) {
+    return cloudData.highlight_dates;
+  }
+  return cloudData.dates || [];
+}
+
+function populateCloudDateSelect() {
+  const sel = document.getElementById('cloudDateSelect');
+  if (!sel || !cloudData) return;
+  const list = getModeCloudDates();
+  const target = (cloudData.selected_date && list.includes(cloudData.selected_date))
+    ? cloudData.selected_date
+    : (list[0] || cloudData.selected_date || '');
+  sel.innerHTML = '';
+  list.forEach(d => {
+    const opt = document.createElement('option');
+    opt.value = d;
+    opt.textContent = d;
+    if (d === target) opt.selected = true;
+    sel.appendChild(opt);
+  });
+}
+
+function clearCloudPlayerEmpty(selDate) {
+  currentCloudFile = null;
+  if (typeof hideCodecWarn === 'function') hideCodecWarn();
+  try { if (activeVid) activeVid.pause(); } catch (e) {}
+  const tSpec = document.getElementById('teleSpec');
+  if (tSpec) tSpec.textContent = `📅 ${selDate || '所选日期'} 暂无该模式录像`;
+  const pcFn = document.getElementById('pcFileName');
+  if (pcFn) pcFn.textContent = `${selDate || '所选日期'} 暂无录像`;
+  showLoadingToast(`📅 ${selDate || '所选日期'} 暂无该模式录像`, 2200);
+}
+
+async function loadCloudArchive(cam, dateStr, autoPlayLatest, userPickedDate) {
   if (IS_CLOUD_SHELL && !API_BASE) return;
   const mySeq = ++_cloudLoadSeq;
   try {
@@ -3446,18 +3554,10 @@ async function loadCloudArchive(cam, dateStr, autoPlayLatest) {
     const parsed = await r.json();
     if (mySeq !== _cloudLoadSeq || cam !== currentCam || (currentTab !== 'cloud' && currentCam !== '大门_小米智能门铃4Pro')) return;
     cloudData = parsed;
-    const sel = document.getElementById('cloudDateSelect');
-    sel.innerHTML = '';
-    (cloudData.dates || []).forEach(d => {
-      const opt = document.createElement('option');
-      opt.value = d;
-      opt.textContent = d;
-      if (d === cloudData.selected_date) opt.selected = true;
-      sel.appendChild(opt);
-    });
-    // Auto-switch between local 48h and highlight mode if selected date only has one kind
+    populateCloudDateSelect();
+    // Only auto-switch mode on initial load (not when user explicitly picked a date)
     const allFiles = (cloudData && cloudData.files) || [];
-    if (cam !== '大门_小米智能门铃4Pro' && allFiles.length > 0) {
+    if (!userPickedDate && cam !== '大门_小米智能门铃4Pro' && allFiles.length > 0) {
       const hasLocal = allFiles.some(x => x.is_local_48h);
       const hasHl = allFiles.some(x => x.is_highlight);
       if (cloudViewMode === 'local' && !hasLocal && hasHl) {
@@ -3467,6 +3567,7 @@ async function loadCloudArchive(cam, dateStr, autoPlayLatest) {
         if (tCld) tCld.classList.remove('active');
         if (tHl) tHl.classList.add('active');
         updatePanelsVisibility();
+        populateCloudDateSelect();
       } else if (cloudViewMode === 'highlight' && !hasHl && hasLocal) {
         cloudViewMode = 'local';
         const tCld = document.getElementById('tabCloud');
@@ -3474,19 +3575,22 @@ async function loadCloudArchive(cam, dateStr, autoPlayLatest) {
         if (tCld) tCld.classList.add('active');
         if (tHl) tHl.classList.remove('active');
         updatePanelsVisibility();
+        populateCloudDateSelect();
       }
     }
     renderCloudFiles();
     const files = getFilteredCloudFiles();
     if (autoPlayLatest && files.length > 0) {
       playCloudFile(files[files.length - 1], 0);
+    } else if (files.length === 0) {
+      clearCloudPlayerEmpty(cloudData.selected_date || dateStr);
     }
   } catch (e) {}
 }
 
 function onCloudDateChange() {
   const d = document.getElementById('cloudDateSelect').value;
-  loadCloudArchive(currentCam, d, true);
+  loadCloudArchive(currentCam, d, true, true);
 }
 
 function setCloudHlFilter(mode) {
@@ -3921,6 +4025,11 @@ function highlightActiveChapterPill(curSec) {
 
 function renderCloudFiles() {
   const fGrid = document.getElementById('cloudFileGrid');
+  if (!fGrid) return;
+  if (!cloudData || cloudData.cam !== currentCam) {
+    fGrid.innerHTML = '<span style="font-size:12px;color:var(--muted);">⏳ 正在同步当前房间录像...</span>';
+    return;
+  }
   fGrid.innerHTML = '';
   const allFiles = (cloudData && cloudData.files) || [];
   const files = getFilteredCloudFiles();
@@ -4040,7 +4149,8 @@ function playCloudFile(f, offsetSec) {
   const isSameFullUrl = (!useSlice) && (curLoadedKey === `${selDate}_${effectiveUrl}`) && activeVid.readyState >= 1;
 
   activeVid.removeAttribute('poster');
-  activeVid.onerror = () => { hideLoadingToast(); discoverApiBase(false); };
+  if (typeof hideCodecWarn === 'function') hideCodecWarn();
+  activeVid.onerror = () => { hideLoadingToast(); if (typeof showCodecWarn === 'function') showCodecWarn('当前浏览器无法解码该 2K 视频（MediaError ' + ((activeVid.error && activeVid.error.code) || '') + '）'); discoverApiBase(false); };
 
   if (canSeekInLoadedSlice) {
     showLoadingToast('⚡ 切片内 0ms 瞬跳...', 900);
@@ -4813,9 +4923,19 @@ function jumpCloudEvent(dir, onlySound) {
 
 
 async function openInWMP() {
+  const h = location.hostname || '';
+  if (h !== '127.0.0.1' && h !== 'localhost' && h !== '::1') {
+    showLoadingToast('💡 「系统播放器连播」仅在台式机本地 (127.0.0.1) 可用，远程请用「⬇️ 下载原片」', 3200);
+    return;
+  }
   const segs = getCamSegs();
   let startIdx = curSegIndex >= 0 ? curSegIndex : Math.max(0, segs.length - 5);
-  await fetch(`${API_BASE}/api/open_wmp?cam=${encodeURIComponent(currentCam)}&idx=${startIdx}`);
+  showLoadingToast('🎬 正在拉起本机系统播放器...', 1800);
+  try {
+    await fetch(`${API_BASE}/api/open_wmp?cam=${encodeURIComponent(currentCam)}&idx=${startIdx}`);
+  } catch (e) {
+    showLoadingToast('⚠️ 拉起系统播放器失败', 2200);
+  }
 }
 
 // v71 Playback-Only Startup: default directly to 近2小时 (ZERO live HLS!)
@@ -5327,15 +5447,57 @@ function updateFsGeometry() {
   applyStageTransform();
 }
 
+let _hudMouseInside = false;
 function bumpHudTimer() {
   playerWrapEl.classList.remove('hud-hidden');
   if (hudHideTimer) clearTimeout(hudHideTimer);
   hudHideTimer = setTimeout(() => {
-    if (activeVid && !activeVid.paused && !hudScrubbing) {
+    if (activeVid && !activeVid.paused && !hudScrubbing && !_hudMouseInside) {
       playerWrapEl.classList.add('hud-hidden');
     }
-  }, 3800);
+  }, 4500);
 }
+window.showCodecWarn = function(reason) {
+  const b = document.getElementById('codecWarnBanner');
+  const d = document.getElementById('codecWarnDesc');
+  if (d && reason) d.textContent = reason + '。请点下方「▶ 本机播放器」或「⬇️ 下载原片」，或在 iPhone Safari 直接观看。';
+  if (b) b.style.display = 'block';
+  const tSpec = document.getElementById('teleSpec');
+  if (tSpec) tSpec.textContent = '⚠️ 浏览器缺少 2K HEVC 硬解组件（无画面）';
+};
+window.hideCodecWarn = function() {
+  const b = document.getElementById('codecWarnBanner');
+  if (b) b.style.display = 'none';
+};
+if (playerWrapEl) {
+  playerWrapEl.addEventListener('mouseenter', () => { _hudMouseInside = true; playerWrapEl.classList.remove('hud-hidden'); });
+  playerWrapEl.addEventListener('mouseleave', () => { _hudMouseInside = false; bumpHudTimer(); });
+  playerWrapEl.addEventListener('click', (e) => {
+    if (e.target && e.target.closest && e.target.closest('.hud-bar, .db-lens-pill, .codec-warn-banner, .dual-cam-pill, .dual-fs-pill, button, input')) return;
+    if (e.pointerType === 'touch') return;
+    togglePlayPause();
+  });
+}
+['videoA', 'videoB'].forEach(vidId => {
+  const vel = document.getElementById(vidId);
+  if (!vel) return;
+  vel.addEventListener('loadeddata', () => {
+    if (vel === activeVid && vel.videoWidth > 0) {
+      hideCodecWarn();
+      hideLoadingToast();
+    }
+  });
+  vel.addEventListener('timeupdate', () => {
+    if (vel === activeVid) {
+      if (vel.videoWidth > 0) {
+        hideCodecWarn();
+      } else if (!vel.paused && vel.currentTime > 1.2 && vel.readyState >= 2) {
+        hideLoadingToast();
+        showCodecWarn('检测到音频在播放但视频帧宽为 0（当前浏览器缺少 2K H.265/HEVC 硬解扩展）');
+      }
+    }
+  });
+});
 
 function syncHudControls() {
   const playBtn = document.getElementById('hudPlayBtn');
@@ -5355,7 +5517,7 @@ function syncHudControls() {
   }
   const inDualFocus = isDualMode && _dualFocusSingleIdx >= 0;
   if (fsBtn) fsBtn.textContent = isSmartFs ? (inDualFocus ? '← 返回双摄' : '⤡ 退出') : (isDualMode ? '⛶ 双摄全屏' : '⛶ 全屏');
-  const camShort = currentCam.replace('_小米摄像机2K', '').replace('_小米智能门铃4Pro', '大门门铃');
+  const camShort = currentCam.replace('_小米摄像机2K', '').replace('_小米智能门铃4Pro', '门铃');
   if (modeLbl) {
     if (currentCam === '大门_小米智能门铃4Pro') {
       modeLbl.textContent = `🚪 ${camShort}`;
@@ -6905,7 +7067,7 @@ document.addEventListener('keydown', (e) => {
 
   window.openCurrentVideoLocal = async function(mode) {
     if (!isLocalDesktop()) {
-      alert('本机直开功能仅在台式机本地访问（127.0.0.1）时可用；手机/远程请直接点「下载原片」或「截30秒」。');
+      if (typeof showLoadingToast === 'function') showLoadingToast('💡 本机直开仅在台式机本地 (127.0.0.1) 可用，远程请点「⬇️ 下载原片」或「✂️ 截30秒」', 3200);
       return;
     }
     const rel = getCurrentRelUrl();
@@ -6925,7 +7087,7 @@ document.addEventListener('keydown', (e) => {
 
   window.openLocalStorageFolder = async function(tier) {
     if (!isLocalDesktop()) {
-      alert('打开本地目录仅在台式机本机访问时可用。');
+      if (typeof showLoadingToast === 'function') showLoadingToast('💡 打开 F 盘目录仅在台式机本机 (127.0.0.1) 访问时可用', 2800);
       return;
     }
     try {
