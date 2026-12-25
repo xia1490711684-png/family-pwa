@@ -19,11 +19,12 @@
     --muted: #94a3b8; --accent: #3b82f6; --live: #ef4444; --ok: #10b981; --warn: #f59e0b; --purple: #8b5cf6;
   }
   * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+  html { max-width: 100%; overflow-x: hidden; }
   body {
     font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "PingFang SC", "Microsoft YaHei", sans-serif;
     background: radial-gradient(circle at 50% -10%, #132342 0%, var(--bg) 62%); color: var(--text);
     padding: max(14px, calc(12px + env(safe-area-inset-top))) 11px calc(20px + env(safe-area-inset-bottom)) 11px;
-    max-width: 1280px; margin: 0 auto;
+    width: 100%; max-width: 1280px; margin: 0 auto; overflow-x: hidden;
   }
   .header { display: flex; justify-content: space-between; align-items: center; flex-wrap: nowrap; gap: 6px; margin-bottom: 7px; padding-bottom: 7px; border-bottom: 1px solid rgba(255,255,255,0.08); }
   .title { font-size: 14.5px; font-weight: 800; display: flex; align-items: center; gap: 5px; flex-wrap: wrap; letter-spacing: -0.2px; width: 100%; }
@@ -1077,6 +1078,23 @@
   .ios-tip { margin-top: 12px; font-size: 11.5px; }
 }
 
+
+  /* v85b: iPhone 17 (402x874) zero horizontal overflow guard */
+  .card, .player-wrap, .tabs-bar, .cam-selector { max-width: 100%; min-width: 0; }
+  .tab-btn { min-width: 0; }
+  @media (max-width: 480px) {
+    body { padding-left: 8px; padding-right: 8px; }
+    .tabs-bar { gap: 4px; }
+    .tab-btn { padding: 7px 2px; font-size: 11px; letter-spacing: -0.2px; overflow: hidden; text-overflow: ellipsis; }
+    .card { padding: 10px 10px; }
+    .hud-bottom { padding: 10px 6px 6px 6px; gap: 4px; }
+    .hud-group { gap: 4px; flex-wrap: wrap; }
+    .hud-pill { padding: 3px 6px; font-size: 10.5px; }
+    .hud-seek-wrap { min-width: 0 !important; gap: 4px; margin: 0; }
+    .hud-track-box { min-width: 60px; }
+    .nudge-row { gap: 4px; flex-wrap: wrap; }
+    .nudge-btn { padding: 5px 6px; font-size: 11px; }
+  }
 </style>
 </head>
 <body>
