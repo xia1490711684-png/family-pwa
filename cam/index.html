@@ -1511,7 +1511,7 @@
   </div><!-- /.pc-side-col -->
   </div><!-- /.pc-cockpit-grid -->
   <div class="ios-tip">
-    🕒 <b>全屋 2K 统一回看版 v93（真 2K 零损直录 · 手机/桌面同源 · 桌面直读 F 盘原画）</b>：打开即看最近 2 小时 1 分钟分段回看，一键切换 F 盘 48h 真 2K 原画、云盘/队列 2K 剪辑精华（含北京时间章节）与 AI 事件/大门门铃。
+    🕒 <b>全屋 2K 统一回看版 v94（真 2K 零损直录 · 手机/桌面同源 · 桌面直读 F 盘原画）</b>：打开即看最近 2 小时 1 分钟分段回看，一键切换 F 盘 48h 真 2K 原画、云盘/队列 2K 剪辑精华（含北京时间章节）与 AI 事件/大门门铃。
   </div>
 
 <script>
@@ -2541,6 +2541,13 @@ function switchTab(tab, subMode) {
     else fetchState();
   } else if (tab === 'cloud') {
     destroyAllHls();
+    if (activeVid) {
+      try { activeVid.removeAttribute('data-seg-url'); activeVid.onerror = null; activeVid.onended = null; activeVid.onloadedmetadata = null; activeVid.pause(); activeVid.removeAttribute('src'); activeVid.load(); } catch (e) {}
+    }
+    const seekRCld = document.getElementById('hudSeekRange');
+    if (seekRCld) seekRCld.value = 0;
+    const timeTCld = document.getElementById('hudTimeText');
+    if (timeTCld) timeTCld.textContent = '00:00 / 00:00';
     const isHl = (cloudViewMode === 'highlight');
     const pcTierCld = document.getElementById('pcTierPill');
     if (pcTierCld) pcTierCld.textContent = isHl ? '✨ 2K精华' : '🎬 本地48h原画';
@@ -3372,7 +3379,7 @@ function playSegmentAt(idx, offsetSec) {
       discoverApiBase(false);
     }
   };
-  const _sameSegLoaded = (activeVid.getAttribute('data-seg-url') === segUrl && activeVid.readyState >= 1);
+  const _sameSegLoaded = (activeVid.getAttribute('data-seg-url') === segUrl && activeVid.readyState >= 1 && !!(activeVid.currentSrc && activeVid.currentSrc.indexOf(segs[idx].url) !== -1));
   if (_sameSegLoaded) {
     try { activeVid.currentTime = seekTarget; } catch (e) {}
     activeVid.playbackRate = playbackRateVal;
@@ -3843,6 +3850,8 @@ async function loadCloudArchive(cam, dateStr, autoPlayLatest, userPickedDate) {
 function onCloudDateChange() {
   const d = document.getElementById('cloudDateSelect').value;
   const modeTxt = (cloudViewMode === 'highlight') ? '2K 剪辑精华' : '本地 48h 原画';
+  const pcTier = document.getElementById('pcTierPill');
+  if (pcTier && d) pcTier.textContent = (cloudViewMode === 'highlight') ? '✨ 2K精华' : '🎬 本地48h原画';
   const tSpec = document.getElementById('teleSpec');
   if (tSpec && d) tSpec.textContent = `⏳ 正在加载 ${d} ${modeTxt}...`;
   const pcFn = document.getElementById('pcFileName');
