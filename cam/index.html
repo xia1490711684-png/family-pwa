@@ -1139,6 +1139,18 @@
   @media (max-width: 420px) {
     .speed-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   }
+
+  /* v89: Smoother butter-scrubbing hitboxes & magnetic snap glow */
+  .hud-track-box { height: 48px !important; padding: 4px 0; cursor: grab !important; }
+  .hud-track-box.is-scrubbing { cursor: grabbing !important; }
+  .hud-track-box.is-snapped .hud-track-canvas {
+    border-color: rgba(52, 211, 153, 0.95) !important;
+    box-shadow: 0 0 12px rgba(16, 185, 129, 0.55) !important;
+  }
+  #recentHeatmap.is-snapped {
+    border-color: rgba(52, 211, 153, 0.95) !important;
+    box-shadow: 0 0 14px rgba(16, 185, 129, 0.55) !important;
+  }
 </style>
 </head>
 <body>
@@ -1495,7 +1507,7 @@
   </div><!-- /.pc-side-col -->
   </div><!-- /.pc-cockpit-grid -->
   <div class="ios-tip">
-    🕒 <b>全屋 2K 统一回看版 v88（真 2K 零损直录 · 手机/桌面同源 · 桌面直读 F 盘原画）</b>：打开即看最近 2 小时 1 分钟分段回看，一键切换 F 盘 48h 真 2K 原画、云盘/队列 2K 剪辑精华（含北京时间章节）与 AI 事件/大门门铃。
+    🕒 <b>全屋 2K 统一回看版 v89（真 2K 零损直录 · 手机/桌面同源 · 桌面直读 F 盘原画）</b>：打开即看最近 2 小时 1 分钟分段回看，一键切换 F 盘 48h 真 2K 原画、云盘/队列 2K 剪辑精华（含北京时间章节）与 AI 事件/大门门铃。
   </div>
 
 <script>
@@ -2455,14 +2467,22 @@ function updatePanelsVisibility() {
 
 function switchTab(tab, subMode) {
   if (tab === 'live') { tab = 'recent'; }
+  currentTab = tab;
   if (tab === 'recent' && currentCam === '大门_小米智能门铃4Pro') {
-    currentTab = 'recent';
     if (typeof exitDoorbellSplit === 'function') exitDoorbellSplit();
-    const fallbackCam = (typeof ALL_CAMS !== 'undefined' && ALL_CAMS.find(c => c !== '大门_小米智能门铃4Pro')) || '客厅_小米智能摄像机4C_3.5K';
-    selectCam(fallbackCam, 0);
+    const tRec0 = document.getElementById('tabRecent');
+    const tCld0 = document.getElementById('tabCloud');
+    const tHl0 = document.getElementById('tabHighlight');
+    const tAi0 = document.getElementById('tabAi');
+    if (tRec0) tRec0.classList.add('active');
+    if (tCld0) tCld0.classList.remove('active');
+    if (tHl0) tHl0.classList.remove('active');
+    if (tAi0) tAi0.classList.remove('active');
+    const pcTier0 = document.getElementById('pcTierPill');
+    if (pcTier0) pcTier0.textContent = '⚡ 近2h切片';
+    selectCam('客厅_小米摄像机2K', 0);
     return;
   }
-  currentTab = tab;
   if (tab === 'cloud' && subMode) {
     const modeChanged = (cloudViewMode !== subMode);
     cloudViewMode = subMode;
@@ -2498,6 +2518,8 @@ function switchTab(tab, subMode) {
   if (tab === 'recent') {
     destroyAllHls();
     currentCloudFile = null;
+    const pcTierRec = document.getElementById('pcTierPill');
+    if (pcTierRec) pcTierRec.textContent = '⚡ 近2h切片';
     const segs = getCamSegs();
     if (segs.length > 0) playSegmentAt(curSegIndex >= 0 && curSegIndex < segs.length ? curSegIndex : segs.length - 1, 0);
     else fetchState();
@@ -3045,6 +3067,70 @@ function drawTimeRuler(segs, currentSecVal) {
   }
 }
 
+
+// v89: Magnetic activity snap with 3s pre-roll (never miss the moment someone enters the frame)
+let _lastSnapKey = '';
+function _snapRecentToActivity(sec, minSec, maxSec) {
+  const segs = getCamSegs();
+  if (!segs || !segs.length) return { sec, snapped: false, label: '' };
+  const span = Math.max(60, maxSec - minSec);
+  const snapRadius = Math.max(75, Math.min(240, span * 0.032)); // ~3.2% of ruler width (1.25–4 min)
+  let bestStart = null;
+  let bestDist = snapRadius + 1;
+  let bestKind = '';
+  let prevAct = false;
+  for (let i = 0; i < segs.length; i++) {
+    const s = segs[i];
+    const hasAct = Boolean(s.has_sound || s.has_motion);
+    if (hasAct && !prevAct) {
+      const dist = Math.abs(sec - s.start_sec);
+      if (dist <= snapRadius && dist < bestDist) {
+        bestDist = dist;
+        bestStart = s.start_sec;
+        bestKind = s.has_sound ? '人声' : '动静';
+      }
+    }
+    prevAct = hasAct;
+  }
+  if (bestStart !== null) {
+    const targetSec = Math.max(minSec, bestStart - 3);
+    const key = 'r_' + bestStart;
+    if (_lastSnapKey !== key) { _lastSnapKey = key; try { if (navigator.vibrate) navigator.vibrate(8); } catch (e) {} }
+    return { sec: targetSec, snapped: true, label: ` · 🧲吸附${bestKind}前3秒` };
+  }
+  _lastSnapKey = '';
+  return { sec, snapped: false, label: '' };
+}
+
+function _snapHudToActivity(v, dur) {
+  if (!dur || dur <= 0) return { v, snapped: false, label: '' };
+  if (currentTab === 'cloud' && currentCloudFile && typeof getCloudBlockEvents === 'function') {
+    const evts = getCloudBlockEvents(currentCloudFile) || [];
+    const pool = evts.filter(e => e.has_sound || e.strong_motion || e.has_motion);
+    if (!pool.length) return { v, snapped: false, label: '' };
+    const snapRadius = Math.max(6, Math.min(180, dur * 0.03)); // 3% of bar width
+    let best = null;
+    let bestDist = snapRadius + 1;
+    for (let i = 0; i < pool.length; i++) {
+      const e = pool[i];
+      const dist = Math.abs(v - e.offset_sec);
+      if (dist <= snapRadius && dist < bestDist) {
+        bestDist = dist;
+        best = e;
+      }
+    }
+    if (best) {
+      const target = Math.max(0, best.offset_sec - 3);
+      const kind = best.has_sound ? '人声' : '动静';
+      const key = 'c_' + Math.round(best.offset_sec);
+      if (_lastSnapKey !== key) { _lastSnapKey = key; try { if (navigator.vibrate) navigator.vibrate(8); } catch (e) {} }
+      return { v: target, snapped: true, label: ` · 🧲吸附${kind}前3秒` };
+    }
+  }
+  _lastSnapKey = '';
+  return { v, snapped: false, label: '' };
+}
+
 (function initRulerScrub() {
   const box = document.getElementById('recentHeatmap');
   const bub = document.getElementById('rulerBubble');
@@ -3067,8 +3153,17 @@ function drawTimeRuler(segs, currentSecVal) {
     const r = Math.max(0, Math.min(1, ratio));
     const minSec = segs[0].start_sec;
     const maxSec = Math.max(minSec + 60, segs[segs.length - 1].end_sec);
-    const sec = Math.round(minSec + r * (maxSec - minSec));
-    if (head) head.style.left = (r * 100).toFixed(3) + '%';
+    let sec = Math.round(minSec + r * (maxSec - minSec));
+    let snapLbl = '';
+    if (!fineLabel) {
+      const sn = _snapRecentToActivity(sec, minSec, maxSec);
+      if (sn.snapped) { sec = sn.sec; snapLbl = sn.label; }
+      box.classList.toggle('is-snapped', sn.snapped);
+    } else {
+      box.classList.remove('is-snapped');
+    }
+    const rDisp = Math.max(0, Math.min(1, (sec - minSec) / (maxSec - minSec)));
+    if (head) head.style.left = (rDisp * 100).toFixed(3) + '%';
     const hh = String(Math.floor(sec / 3600)).padStart(2, '0');
     const mm = String(Math.floor((sec % 3600) / 60)).padStart(2, '0');
     const ss = String(sec % 60).padStart(2, '0');
@@ -3077,7 +3172,7 @@ function drawTimeRuler(segs, currentSecVal) {
     const rOff = hitSeg ? Math.max(0, Math.floor((sec - hitSeg.start_sec) / 2) * 2) : 0;
     const todayStr = (stateData && stateData.now) ? stateData.now.slice(0, 10) : '';
     const rUrl = hitSeg ? ((API_BASE || '') + `/api/scrub_thumb?mode=recent&cam=${encodeURIComponent(currentCam)}&date=${encodeURIComponent(todayStr)}&seg=${encodeURIComponent(hitSeg.name)}&offset=${rOff}`) : '';
-    const capTxt = `${hh}:${mm}:${ss}${fineLabel || rTag}`;
+    const capTxt = `${hh}:${mm}:${ss}${snapLbl || fineLabel || rTag}`;
     updateScrubThumbCard('recentThumbFloat', 'recentThumbImg', 'recentThumbCap', r * rect.width, rect.width, capTxt, rUrl, `r_${hitSeg ? hitSeg.name : ''}_${rOff}`);
     return sec;
   }
@@ -3131,7 +3226,7 @@ function drawTimeRuler(segs, currentSecVal) {
     dragging = false;
     activePid = null;
     if (rafId) { cancelAnimationFrame(rafId); rafId = 0; }
-    box.classList.remove('is-scrubbing');
+    box.classList.remove('is-scrubbing'); box.classList.remove('is-snapped'); _lastSnapKey = '';
     if (bub) bub.style.display = 'none';
     hideScrubThumbCard('recentThumbFloat');
     const secToJump = pendingSec;
@@ -3648,8 +3743,15 @@ function clearCloudPlayerEmpty(selDate) {
   document.querySelectorAll('.hud-seek-wrap input[type=range]').forEach(inp => {
     try { inp.value = 0; } catch (e) {}
   });
-  const hudTimeEl = document.getElementById('hudSeekTime') || document.getElementById('hudTimeText');
+  const hudTimeEl = document.getElementById('hudTimeText');
   if (hudTimeEl) hudTimeEl.textContent = '00:00 / 00:00';
+  const hudCvs = document.getElementById('hudTrackCanvas');
+  if (hudCvs) {
+    try {
+      const cx = hudCvs.getContext('2d');
+      cx.clearRect(0, 0, hudCvs.width, hudCvs.height);
+    } catch (e) {}
+  }
   const tSpec = document.getElementById('teleSpec');
   if (tSpec) tSpec.textContent = `📅 ${selDate || '所选日期'} 暂无该模式录像`;
   const pcTier = document.getElementById('pcTierPill');
@@ -5030,7 +5132,7 @@ function jumpCloudEvent(dir, onlySound) {
     dragging = false;
     activePid = null;
     if (rafId) { cancelAnimationFrame(rafId); rafId = 0; }
-    box.classList.remove('is-scrubbing');
+    box.classList.remove('is-scrubbing'); box.classList.remove('is-snapped'); _lastSnapKey = '';
     if (bub) bub.style.display = 'none';
     hideScrubThumbCard('cloudThumbFloat');
     const offToJump = targetOff;
@@ -5745,15 +5847,18 @@ function toggleMuteHud() {
 
 function _commitHudSeekValue(v) {
   if (!activeVid || !isFinite(v)) return;
+  const wasPlaying = !activeVid.paused;
   if (currentTab === 'cloud' && currentCloudFile && cloudSliceMode) {
     if (v >= cloudSliceBaseOffset && v <= cloudSliceBaseOffset + (activeVid.duration || cloudSliceDur) - 2) {
       try { activeVid.currentTime = Math.max(0, v - cloudSliceBaseOffset); } catch (e) {}
+      if (wasPlaying) { try { tryPlayVideo(activeVid); } catch (e) {} }
     } else {
       playCloudFile(currentCloudFile, Math.floor(v));
     }
   } else {
     try { activeVid.currentTime = Math.max(0, v); } catch (e) {}
     if (isDoorbellSplit) _syncDoorbellBottomToTop(true);
+    if (wasPlaying) { try { tryPlayVideo(activeVid); } catch (e) {} }
   }
 }
 
@@ -5859,8 +5964,17 @@ function onHudSeekInput(val) {
       curRatio = Math.max(0, Math.min(1, (latestX - rect.left) / w));
     }
     lastX = latestX;
-    pendingVal = Math.max(0, Math.min(curDur - 0.1, curRatio * curDur));
-    _previewHudSeekValue(pendingVal, curDur, fineLabel);
+    let rawVal = Math.max(0, Math.min(curDur - 0.1, curRatio * curDur));
+    let hudSnapLbl = '';
+    if (!fineLabel) {
+      const hsn = _snapHudToActivity(rawVal, curDur);
+      if (hsn.snapped) { rawVal = hsn.v; hudSnapLbl = hsn.label; }
+      box.classList.toggle('is-snapped', hsn.snapped);
+    } else {
+      box.classList.remove('is-snapped');
+    }
+    pendingVal = rawVal;
+    _previewHudSeekValue(pendingVal, curDur, hudSnapLbl || fineLabel);
     bumpHudTimer();
   }
 
