@@ -1182,13 +1182,13 @@
   <!-- Video Player (Dual-Hot Hardware Decoder Engine!) -->
   <div class="player-wrap" id="playerWrap" data-fit="contain">
     <div class="loading-toast" id="loadingToast">⚡ 正在连接原画流...</div>
-    <div class="codec-warn-banner" id="codecWarnBanner">
+    <div class="codec-warn-banner" id="codecWarnBanner" style="z-index:45;pointer-events:auto;" onclick="event.stopPropagation()" onpointerdown="event.stopPropagation()">
       <div class="codec-warn-title" id="codecWarnTitle">⚠️ 当前浏览器无法硬解 2K H.265(HEVC) 画面</div>
       <div class="codec-warn-desc" id="codecWarnDesc">音频可播但无画面，属桌面浏览器缺少 HEVC 扩展。请用本机播放器、下载原片或在 iPhone Safari 直接观看。</div>
       <div class="codec-warn-actions">
-        <button class="codec-warn-btn" onclick="openCurrentVideoLocal('play')">▶ 本机播放器</button>
-        <button class="codec-warn-btn" onclick="downloadCurrentVideo()">⬇️ 下载原片</button>
-        <button class="codec-warn-btn" style="background:rgba(51,65,85,0.85);border-color:rgba(148,163,184,0.4);" onclick="hideCodecWarn()">关闭提示</button>
+        <button class="codec-warn-btn" onclick="event.stopPropagation();openCurrentVideoLocal('play')">▶ 本机播放器</button>
+        <button class="codec-warn-btn" onclick="event.stopPropagation();downloadCurrentVideo()">⬇️ 下载原片</button>
+        <button class="codec-warn-btn" id="codecWarnCloseBtn" style="background:rgba(51,65,85,0.85);border-color:rgba(148,163,184,0.4);" onclick="dismissCodecWarn(event)">关闭提示</button>
       </div>
     </div>
     <div class="live-corner-pill" id="liveCornerPill" style="display:none!important;">
@@ -1495,7 +1495,7 @@
   </div><!-- /.pc-side-col -->
   </div><!-- /.pc-cockpit-grid -->
   <div class="ios-tip">
-    🕒 <b>全屋 2K 统一回看版 v87（真 2K 零损直录 · 手机/桌面同源 · 桌面直读 F 盘原画）</b>：打开即看最近 2 小时 1 分钟分段回看，一键切换 F 盘 48h 真 2K 原画、云盘/队列 2K 剪辑精华（含北京时间章节）与 AI 事件/大门门铃。
+    🕒 <b>全屋 2K 统一回看版 v88（真 2K 零损直录 · 手机/桌面同源 · 桌面直读 F 盘原画）</b>：打开即看最近 2 小时 1 分钟分段回看，一键切换 F 盘 48h 真 2K 原画、云盘/队列 2K 剪辑精华（含北京时间章节）与 AI 事件/大门门铃。
   </div>
 
 <script>
@@ -2455,6 +2455,13 @@ function updatePanelsVisibility() {
 
 function switchTab(tab, subMode) {
   if (tab === 'live') { tab = 'recent'; }
+  if (tab === 'recent' && currentCam === '大门_小米智能门铃4Pro') {
+    currentTab = 'recent';
+    if (typeof exitDoorbellSplit === 'function') exitDoorbellSplit();
+    const fallbackCam = (typeof ALL_CAMS !== 'undefined' && ALL_CAMS.find(c => c !== '大门_小米智能门铃4Pro')) || '客厅_小米智能摄像机4C_3.5K';
+    selectCam(fallbackCam, 0);
+    return;
+  }
   currentTab = tab;
   if (tab === 'cloud' && subMode) {
     const modeChanged = (cloudViewMode !== subMode);
@@ -3627,7 +3634,7 @@ function clearCloudPlayerEmpty(selDate) {
   ['videoA', 'videoB', 'dbTopVideo', 'dbBotVideo'].forEach(id => {
     const v = document.getElementById(id);
     if (v) {
-      try { v.pause(); v.removeAttribute('src'); v.src = ''; v.load(); } catch (e) {}
+      try { v.onerror = null; v.onended = null; v.onloadedmetadata = null; v.pause(); v.removeAttribute('src'); v.load(); } catch (e) {}
     }
   });
   ['highlightChaptersBox', 'highlightsBox', 'cloudTimelineBox', 'dailySmartBriefBox', 'intra2hBox'].forEach(id => {
@@ -3638,6 +3645,11 @@ function clearCloudPlayerEmpty(selDate) {
     const el = document.getElementById(id);
     if (el) el.innerHTML = '';
   });
+  document.querySelectorAll('.hud-seek-wrap input[type=range]').forEach(inp => {
+    try { inp.value = 0; } catch (e) {}
+  });
+  const hudTimeEl = document.getElementById('hudSeekTime') || document.getElementById('hudTimeText');
+  if (hudTimeEl) hudTimeEl.textContent = '00:00 / 00:00';
   const tSpec = document.getElementById('teleSpec');
   if (tSpec) tSpec.textContent = `📅 ${selDate || '所选日期'} 暂无该模式录像`;
   const pcTier = document.getElementById('pcTierPill');
@@ -3646,6 +3658,7 @@ function clearCloudPlayerEmpty(selDate) {
   if (pcFn) { pcFn.textContent = `${selDate || '所选日期'} 暂无录像`; pcFn.title = ''; }
   const pcRes = document.getElementById('pcResPill');
   if (pcRes) pcRes.style.display = 'none';
+  if (typeof hideCodecWarn === 'function') { hideCodecWarn(); setTimeout(hideCodecWarn, 80); }
   if (typeof showGlobalToast === 'function') showGlobalToast(`📅 ${selDate || '所选日期'} 暂无该模式录像`, 2600);
 }
 
@@ -5569,7 +5582,10 @@ function bumpHudTimer() {
     }
   }, 4500);
 }
+let _codecWarnDismissed = false;
 window.showCodecWarn = function(reason) {
+  if (_codecWarnDismissed) return;
+  if (typeof currentTab !== 'undefined' && currentTab === 'cloud' && (typeof currentCloudFile === 'undefined' || !currentCloudFile)) return;
   const b = document.getElementById('codecWarnBanner');
   const d = document.getElementById('codecWarnDesc');
   if (d && reason) d.textContent = reason + '。请点下方「▶ 本机播放器」或「⬇️ 下载原片」，或在 iPhone Safari 直接观看。';
@@ -5580,6 +5596,11 @@ window.showCodecWarn = function(reason) {
 window.hideCodecWarn = function() {
   const b = document.getElementById('codecWarnBanner');
   if (b) b.style.display = 'none';
+};
+window.dismissCodecWarn = function(ev) {
+  if (ev) { try { ev.stopPropagation(); ev.preventDefault(); } catch (e) {} }
+  _codecWarnDismissed = true;
+  window.hideCodecWarn();
 };
 if (playerWrapEl) {
   playerWrapEl.addEventListener('mouseenter', () => { _hudMouseInside = true; playerWrapEl.classList.remove('hud-hidden'); });
