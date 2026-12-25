@@ -1507,7 +1507,7 @@
   </div><!-- /.pc-side-col -->
   </div><!-- /.pc-cockpit-grid -->
   <div class="ios-tip">
-    🕒 <b>全屋 2K 统一回看版 v89（真 2K 零损直录 · 手机/桌面同源 · 桌面直读 F 盘原画）</b>：打开即看最近 2 小时 1 分钟分段回看，一键切换 F 盘 48h 真 2K 原画、云盘/队列 2K 剪辑精华（含北京时间章节）与 AI 事件/大门门铃。
+    🕒 <b>全屋 2K 统一回看版 v90（真 2K 零损直录 · 手机/桌面同源 · 桌面直读 F 盘原画）</b>：打开即看最近 2 小时 1 分钟分段回看，一键切换 F 盘 48h 真 2K 原画、云盘/队列 2K 剪辑精华（含北京时间章节）与 AI 事件/大门门铃。
   </div>
 
 <script>
@@ -2467,6 +2467,12 @@ function updatePanelsVisibility() {
 
 function switchTab(tab, subMode) {
   if (tab === 'live') { tab = 'recent'; }
+  if (tab === 'recent' && currentTab === 'recent' && currentCam !== '大门_小米智能门铃4Pro') {
+    return;
+  }
+  if (tab === 'cloud' && currentTab === 'cloud' && (!subMode || cloudViewMode === subMode) && currentCam !== '大门_小米智能门铃4Pro') {
+    return;
+  }
   currentTab = tab;
   if (tab === 'recent' && currentCam === '大门_小米智能门铃4Pro') {
     if (typeof exitDoorbellSplit === 'function') exitDoorbellSplit();
@@ -2525,6 +2531,16 @@ function switchTab(tab, subMode) {
     else fetchState();
   } else if (tab === 'cloud') {
     destroyAllHls();
+    const isHl = (cloudViewMode === 'highlight');
+    const pcTierCld = document.getElementById('pcTierPill');
+    if (pcTierCld) pcTierCld.textContent = isHl ? '✨ 2K精华' : '🎬 本地48h原画';
+    const pcFnCld = document.getElementById('pcFileName');
+    if (pcFnCld) pcFnCld.textContent = isHl ? '⏳ 正在加载 2K 精华...' : '⏳ 正在加载本地 48h 原画...';
+    const teleEl = document.getElementById('teleSpec');
+    if (teleEl) teleEl.textContent = isHl ? '✨ 正在加载 2K 精华...' : '🎬 正在加载本地 48h 原画...';
+    const camShortCld = currentCam.replace('_小米摄像机2K', '').replace('_小米智能门铃4Pro', '门铃');
+    const topHint = document.getElementById('nowPlayingLabel') || document.getElementById('liveHint');
+    if (topHint) topHint.textContent = isHl ? `正在切换: ${camShortCld} 2K精华...` : `正在切换: ${camShortCld} 本地48h...`;
     const curSelDate = (document.getElementById('cloudDateSelect') && document.getElementById('cloudDateSelect').value) || '';
     if (cloudData && cloudData.cam === currentCam) {
       populateCloudDateSelect();
@@ -5744,6 +5760,9 @@ function syncHudControls() {
   const timeTxt = document.getElementById('hudTimeText');
 
   if (playBtn && activeVid) playBtn.textContent = activeVid.paused ? '▶' : '⏸';
+  if (activeVid && !activeVid.paused && isFinite(activeVid.currentTime) && activeVid.currentTime > 0.2) {
+    if (typeof hideLoadingToast === 'function') hideLoadingToast();
+  }
   if (muteBtn && activeVid) {
     const vA = document.getElementById('videoA');
     const vB = document.getElementById('videoB');
@@ -5802,7 +5821,7 @@ function syncHudControls() {
       seekRange.value = Math.min(dur, ct);
     }
     if (timeTxt) {
-      timeTxt.textContent = dur > 0 ? `${formatSec(ct)} / ${formatSec(dur)}` : formatSec(ct);
+      timeTxt.textContent = dur > 0 ? `${formatSec(ct)} / ${formatSec(dur)}` : '00:00 / 00:00';
     }
     drawHudEventTrack(dur, ct);
     if (currentTab === 'recent') {
@@ -5871,7 +5890,7 @@ function _previewHudSeekValue(v, dur, fineLabel) {
     seekRange.value = Math.max(0, Math.min(dur, v));
   }
   if (timeTxt) {
-    timeTxt.textContent = dur > 0 ? `${formatSec(v)} / ${formatSec(dur)}` : formatSec(v);
+    timeTxt.textContent = dur > 0 ? `${formatSec(v)} / ${formatSec(dur)}` : '00:00 / 00:00';
   }
   if (dur > 0) drawHudEventTrack(dur, v);
   let tipText = formatSec(v);

@@ -6,11 +6,10 @@
   "lan_gateway": "http://1999.config.com:15443",
   "ipv6_direct": "http://[240e:363:3d4b:f700:7b:a650:d223:f442]:47822",
   "permanent_pwa": "https://xia1490711684-png.github.io/family-pwa/cam/",
-  "updated": "2026-12-25 12:43:37",
+  "updated": "2026-12-25 13:07:08",
   "tunnel_cf": "https://frog-furnishings-prep-lighter.trycloudflare.com",
   "tunnel_cpolar": "https://starhome73.cpolar.top",
   "china_direct": true,
   "gw_wan_ipv6_15443": "http://[240e:360:3c06:485f:3a9e:80ff:feda:67e7]:15443",
-  "cn_ipv4_direct": "http://117.65.158.248:15443",
   "cn_ipv6_15443": "http://[240e:363:3d4b:f700:7b:a650:d223:f442]:15443"
 }
