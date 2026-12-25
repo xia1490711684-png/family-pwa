@@ -1,4 +1,4 @@
-const CACHE_NAME = 'mihome-cam-shell-v90-2k-lossless';
+const CACHE_NAME = 'mihome-cam-shell-v91-2k-lossless';
 const SHELL_ASSETS = ['./', './index.html', './apple-touch-icon.png', './header-badge-128.png'];
 
 self.addEventListener('install', event => {
