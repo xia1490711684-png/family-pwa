@@ -1495,7 +1495,7 @@
   </div><!-- /.pc-side-col -->
   </div><!-- /.pc-cockpit-grid -->
   <div class="ios-tip">
-    🕒 <b>全屋 2K 统一回看版 v86（真 2K 零损直录 · 手机/桌面同源 · 桌面直读 F 盘原画）</b>：打开即看最近 2 小时 1 分钟分段回看，一键切换 F 盘 48h 真 2K 原画、云盘/队列 2K 剪辑精华（含北京时间章节）与 AI 事件/大门门铃。
+    🕒 <b>全屋 2K 统一回看版 v87（真 2K 零损直录 · 手机/桌面同源 · 桌面直读 F 盘原画）</b>：打开即看最近 2 小时 1 分钟分段回看，一键切换 F 盘 48h 真 2K 原画、云盘/队列 2K 剪辑精华（含北京时间章节）与 AI 事件/大门门铃。
   </div>
 
 <script>
@@ -3627,21 +3627,25 @@ function clearCloudPlayerEmpty(selDate) {
   ['videoA', 'videoB', 'dbTopVideo', 'dbBotVideo'].forEach(id => {
     const v = document.getElementById(id);
     if (v) {
-      try { v.pause(); v.removeAttribute('src'); v.load(); } catch (e) {}
+      try { v.pause(); v.removeAttribute('src'); v.src = ''; v.load(); } catch (e) {}
     }
   });
-  ['highlightChaptersBox', 'highlightsBox', 'cloudTimelineBox', 'dailySmartBriefBox'].forEach(id => {
+  ['highlightChaptersBox', 'highlightsBox', 'cloudTimelineBox', 'dailySmartBriefBox', 'intra2hBox'].forEach(id => {
     const el = document.getElementById(id);
     if (el) el.style.display = 'none';
   });
-  ['hlChapGrid', 'highlightsGrid'].forEach(id => {
+  ['hlChapGrid', 'highlightsGrid', 'intra10mGrid', 'hourlyChartWrap'].forEach(id => {
     const el = document.getElementById(id);
     if (el) el.innerHTML = '';
   });
   const tSpec = document.getElementById('teleSpec');
   if (tSpec) tSpec.textContent = `📅 ${selDate || '所选日期'} 暂无该模式录像`;
+  const pcTier = document.getElementById('pcTierPill');
+  if (pcTier) pcTier.textContent = '📅 暂无录像';
   const pcFn = document.getElementById('pcFileName');
   if (pcFn) { pcFn.textContent = `${selDate || '所选日期'} 暂无录像`; pcFn.title = ''; }
+  const pcRes = document.getElementById('pcResPill');
+  if (pcRes) pcRes.style.display = 'none';
   if (typeof showGlobalToast === 'function') showGlobalToast(`📅 ${selDate || '所选日期'} 暂无该模式录像`, 2600);
 }
 
@@ -4209,6 +4213,12 @@ function playCloudFile(f, offsetSec) {
   currentCloudOffset = Math.max(0, Math.floor(offsetSec || 0));
   const pcFnCloud = document.getElementById('pcFileName');
   if (pcFnCloud && f && f.name) { pcFnCloud.textContent = f.name; pcFnCloud.title = f.name; }
+  const pcTierCloud = document.getElementById('pcTierPill');
+  if (pcTierCloud) {
+    pcTierCloud.textContent = (currentCam === '大门_小米智能门铃4Pro')
+      ? '🚪 大门门铃'
+      : ((cloudViewMode === 'highlight' || (f && f.is_highlight)) ? '✨ 2K精华' : '🎬 本地48h原画');
+  }
   updatePanelsVisibility();
   const isDbDual = Boolean(currentCam === '大门_小米智能门铃4Pro' && f && f.bot_url);
   if (isDbDual) {
@@ -5553,7 +5563,8 @@ function bumpHudTimer() {
   playerWrapEl.classList.remove('hud-hidden');
   if (hudHideTimer) clearTimeout(hudHideTimer);
   hudHideTimer = setTimeout(() => {
-    if (activeVid && !activeVid.paused && !hudScrubbing && !_hudMouseInside) {
+    const canHide = isSmartFs ? !hudScrubbing : (activeVid && !activeVid.paused && !hudScrubbing && !_hudMouseInside);
+    if (canHide) {
       playerWrapEl.classList.add('hud-hidden');
     }
   }, 4500);
@@ -7132,9 +7143,20 @@ document.addEventListener('keydown', (e) => {
     }
   }
   let _lastQueriedRel = '';
+  function computeModeTierLabel(rel, decodedName) {
+    if (typeof currentCam !== 'undefined' && currentCam === '大门_小米智能门铃4Pro') return '🚪 大门门铃';
+    if (typeof currentTab !== 'undefined' && currentTab === 'cloud') {
+      return (typeof cloudViewMode !== 'undefined' && cloudViewMode === 'highlight') ? '✨ 2K精华' : '🎬 本地48h原画';
+    }
+    if (decodedName && decodedName.includes('精华')) return '✨ 2K精华';
+    return (rel && rel.startsWith('/archive/')) ? '🎬 本地48h原画' : '⚡ 近2h切片';
+  }
   async function syncPcLocalBar() {
     const bar = document.getElementById('pcLocalBar');
     if (!bar) return;
+    if (typeof currentTab !== 'undefined' && currentTab === 'cloud' && (typeof currentCloudFile === 'undefined' || !currentCloudFile)) {
+      return;
+    }
     const v = getActiveVideoEl();
     const rel = getCurrentRelUrl();
     const resEl = document.getElementById('pcResPill');
@@ -7152,7 +7174,7 @@ document.addEventListener('keydown', (e) => {
     if (rel === _lastQueriedRel) return;
     _lastQueriedRel = rel;
     if (!isLocalDesktop()) {
-      if (tierEl) tierEl.textContent = rel.startsWith('/staging/') ? '⚡ 近2h切片' : (decodedName.includes('精华') ? '✨ 2K精华' : '🎬 48h原画');
+      if (tierEl) tierEl.textContent = computeModeTierLabel(rel, decodedName);
       return;
     }
     try {
