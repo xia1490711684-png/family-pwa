@@ -1511,7 +1511,7 @@
   </div><!-- /.pc-side-col -->
   </div><!-- /.pc-cockpit-grid -->
   <div class="ios-tip">
-    🕒 <b>全屋 2K 统一回看版 v95（真 2K 零损直录 · 手机/桌面同源 · 桌面直读 F 盘原画）</b>：打开即看最近 2 小时 1 分钟分段回看，一键切换 F 盘 48h 真 2K 原画、云盘/队列 2K 剪辑精华（含北京时间章节）与 AI 事件/大门门铃。
+    🕒 <b>全屋 2K 统一回看版 v96（真 2K 零损直录 · 手机/桌面同源 · 桌面直读 F 盘原画）</b>：打开即看最近 2 小时 1 分钟分段回看，一键切换 F 盘 48h 真 2K 原画、云盘/队列 2K 剪辑精华（含北京时间章节）与 AI 事件/大门门铃。
   </div>
 
 <script>
@@ -1586,7 +1586,7 @@ const playerWrapEl = document.getElementById('playerWrap');
 const videoStageEl = document.getElementById('videoStage');
 let isSmartFs = false;
 let fsEffectiveDeg = 0;
-let fsRotateDir = (localStorage.getItem('nvr_fs_rot_dir_v2') === '1') ? 1 : -1;
+let fsRotateDir = (localStorage.getItem('nvr_fs_rot_dir_v3') === '-1') ? -1 : 1;
 let fsFitMode = localStorage.getItem('nvr_fs_fit') || 'contain';
 let fsZoom = 1;
 let fsPanX = 0;
@@ -5649,7 +5649,7 @@ function cycleFsFitMode() {
 
 function flipFsRotateDir() {
   fsRotateDir = (fsRotateDir === 1) ? -1 : 1;
-  localStorage.setItem('nvr_fs_rot_dir_v2', String(fsRotateDir));
+  localStorage.setItem('nvr_fs_rot_dir_v3', String(fsRotateDir));
   updateFsGeometry();
   bumpHudTimer();
 }
