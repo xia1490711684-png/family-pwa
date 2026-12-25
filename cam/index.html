@@ -1110,14 +1110,18 @@
   body.fs-lock .pc-side-col,
   body.fs-lock .pc-local-bar,
   body.fs-lock .pc-shortcut-bar,
+  body.fs-lock .action-strip,
+  body.fs-lock .ios-tip,
   body.fs-lock .header,
   body.fs-lock .tabs-bar,
   body.fs-lock .cam-selector { visibility: hidden !important; pointer-events: none !important; }
   body.fs-lock .pc-stage-col { position: static !important; z-index: auto !important; }
+  /* v93: Do NOT override left/top/width/height with !important so updateFsGeometry() can rotate mobile fullscreen cleanly */
   .player-wrap.fs-active {
-    position: fixed !important; inset: 0 !important; top: 0 !important; left: 0 !important;
-    width: 100vw !important; height: 100dvh !important;
+    position: fixed !important;
+    right: auto !important; bottom: auto !important;
     max-width: none !important; max-height: none !important;
+    background: #000 !important;
     z-index: 99999 !important;
   }
   .player-wrap.fs-active.hud-hidden .hud-bottom {
@@ -1507,7 +1511,7 @@
   </div><!-- /.pc-side-col -->
   </div><!-- /.pc-cockpit-grid -->
   <div class="ios-tip">
-    🕒 <b>全屋 2K 统一回看版 v92（真 2K 零损直录 · 手机/桌面同源 · 桌面直读 F 盘原画）</b>：打开即看最近 2 小时 1 分钟分段回看，一键切换 F 盘 48h 真 2K 原画、云盘/队列 2K 剪辑精华（含北京时间章节）与 AI 事件/大门门铃。
+    🕒 <b>全屋 2K 统一回看版 v93（真 2K 零损直录 · 手机/桌面同源 · 桌面直读 F 盘原画）</b>：打开即看最近 2 小时 1 分钟分段回看，一键切换 F 盘 48h 真 2K 原画、云盘/队列 2K 剪辑精华（含北京时间章节）与 AI 事件/大门门铃。
   </div>
 
 <script>
@@ -5693,6 +5697,9 @@ function updateFsGeometry() {
   if (vh > vw) {
     fsEffectiveDeg = 90 * fsRotateDir;
     playerWrapEl.style.setProperty('--fs-side-pad', IS_IOS ? '56px' : '28px');
+    playerWrapEl.style.right = 'auto';
+    playerWrapEl.style.bottom = 'auto';
+    playerWrapEl.style.transformOrigin = 'center center';
     playerWrapEl.style.left = (ox + vw / 2) + 'px';
     playerWrapEl.style.top = (oy + vh / 2) + 'px';
     playerWrapEl.style.width = vh + 'px';
