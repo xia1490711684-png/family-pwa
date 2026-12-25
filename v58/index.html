@@ -2,7 +2,7 @@
 <html lang="zh-CN">
 <head>
 <meta charset="utf-8">
-  <meta name="v58-pwa-version" content="v58-pwa-r2">
+  <meta name="v58-pwa-version" content="v58-pwa-r3-cr01">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -174,15 +174,41 @@
     });
   }
 
+  const ALLOWED_TUNNEL_HOSTS = new Set(["quantdeck58.cpolar.top"]);
+  const MAX_FUTURE_SKEW_MS = 5 * 60 * 1000;
+
   function validTunnel(u) {
-    return typeof u === "string" && /^https:\/\/[a-z0-9.-]+\.[a-z]{2,}/i.test(u.trim());
+    if (typeof u !== "string") return false;
+    try {
+      const url = new URL(u.trim());
+      if (url.protocol !== "https:") return false;
+      if (url.username || url.password) return false;
+      if (url.port && url.port !== "443") return false;
+      return ALLOWED_TUNNEL_HOSTS.has(url.hostname.toLowerCase());
+    } catch (e) {
+      return false;
+    }
+  }
+
+  function validLan(u) {
+    if (typeof u !== "string" || !u.trim()) return false;
+    try {
+      const url = new URL(u.trim());
+      if (url.protocol !== "http:") return false;
+      if (url.username || url.password) return false;
+      return /^(192\.168\.\d{1,3}\.\d{1,3}|10\.\d{1,3}\.\d{1,3}\.\d{1,3}|172\.(1[6-9]|2\d|3[01])\.\d{1,3}\.\d{1,3})$/.test(url.hostname);
+    } catch (e) {
+      return false;
+    }
   }
 
   function parseTs(s) {
     if (!s) return 0;
     const norm = String(s).replace(" ", "T") + (String(s).includes("+") ? "" : "+08:00");
     const ms = Date.parse(norm);
-    return Number.isFinite(ms) ? ms : 0;
+    if (!Number.isFinite(ms)) return 0;
+    if (ms > Date.now() + MAX_FUTURE_SKEW_MS) return 0;
+    return ms;
   }
 
   async function fetchFromNtfy() {
@@ -201,9 +227,9 @@
           return {
             source: "ntfy",
             tunnel: msg.tunnel.trim().replace(/\/+$/, ""),
-            lan: (msg.lan || "").trim().replace(/\/+$/, ""),
+            lan: validLan(msg.lan) ? msg.lan.trim().replace(/\/+$/, "") : "",
             updated: msg.updated || "",
-            ts: parseTs(msg.updated) || ((ev.time || 0) * 1000)
+            ts: parseTs(msg.updated) || Math.min((ev.time || 0) * 1000, Date.now() + MAX_FUTURE_SKEW_MS)
           };
         }
       } catch (e) {}
@@ -219,7 +245,7 @@
       return {
         source: "github",
         tunnel: msg.tunnel.trim().replace(/\/+$/, ""),
-        lan: (msg.lan || "").trim().replace(/\/+$/, ""),
+        lan: validLan(msg.lan) ? msg.lan.trim().replace(/\/+$/, "") : "",
         updated: msg.updated || "",
         ts: parseTs(msg.updated)
       };
@@ -232,11 +258,19 @@
       const raw = localStorage.getItem(LS_LAST);
       if (!raw) return null;
       const obj = JSON.parse(raw);
-      return obj && validTunnel(obj.tunnel) ? obj : null;
+      if (!obj || !validTunnel(obj.tunnel)) {
+        try { localStorage.removeItem(LS_LAST); } catch (e2) {}
+        return null;
+      }
+      obj.lan = validLan(obj.lan) ? obj.lan.trim().replace(/\/+$/, "") : "";
+      return obj;
     } catch (e) { return null; }
   }
 
   async function probeLiveHealth(tunnelUrl) {
+    if (!validTunnel(tunnelUrl)) {
+      return { ok: false, mode: "blocked", reason: "域名不在白名单" };
+    }
     const timeouts = [5500, 5000];
     let lastReason = "连接超时";
     let lastHttpStatus = 0;
@@ -261,18 +295,6 @@
       }
       if (i === 0) {
         await new Promise(r => setTimeout(r, 350));
-      }
-    }
-    if (!(lastHttpStatus >= 500 && lastHttpStatus < 600)) {
-      try {
-        await withTimeout(
-          fetch(tunnelUrl + "/api/health?_=" + Date.now() + "&nc=1", { mode: "no-cors", cache: "no-store" }),
-          4500
-        );
-        return { ok: true, mode: "no-cors-fallback", reason: "" };
-      } catch (e2) {
-        const r2 = (e2 && e2.message) ? String(e2.message) : "网络不可达";
-        lastReason = lastReason + " / " + r2;
       }
     }
     return { ok: false, mode: "failed", reason: lastReason };
@@ -426,11 +448,11 @@
 
     if (chosen) {
       try { localStorage.setItem(LS_LAST, JSON.stringify(chosen)); } catch (e) {}
-      metaEl.textContent = "路由源: " + chosen.source + (chosen.updated ? (" · 更新: " + chosen.updated) : "") + " · v58-pwa-r2";
+      metaEl.textContent = "路由源: " + chosen.source + (chosen.updated ? (" · 更新: " + chosen.updated) : "") + " · v58-pwa-r3-cr01";
     }
 
     let probeInfo = null;
-    if (!forceOfflinePreview && chosen && chosen.tunnel) {
+    if (!forceOfflinePreview && chosen && validTunnel(chosen.tunnel)) {
       probeInfo = await probeLiveHealth(chosen.tunnel);
       if (probeInfo && probeInfo.ok) {
         statusEl.textContent = "实盘指挥舱在线，正在自动进入...";
