@@ -1095,9 +1095,54 @@
     .nudge-row { gap: 4px; flex-wrap: wrap; }
     .nudge-btn { padding: 5px 6px; font-size: 11px; }
   }
+
+  /* v86: Global floating non-blocking action toast (never hidden by video or codecWarnBanner) */
+  #globalActionToast {
+    position: fixed; top: max(18px, env(safe-area-inset-top)); left: 50%; transform: translateX(-50%);
+    z-index: 100050; display: none; max-width: min(92vw, 460px);
+    padding: 10px 16px; border-radius: 12px; font-size: 12.5px; font-weight: 700; line-height: 1.45;
+    color: #f8fafc; background: rgba(15, 23, 42, 0.96);
+    border: 1px solid rgba(56, 189, 248, 0.65); box-shadow: 0 10px 28px rgba(0, 0, 0, 0.62);
+    backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+    text-align: center; pointer-events: none;
+  }
+  /* v86: Fullscreen clean stage (override 1080px max-height & hide side column; keep both exit btns clickable) */
+  body.fs-lock .pc-side-col,
+  body.fs-lock .pc-local-bar,
+  body.fs-lock .pc-shortcut-bar,
+  body.fs-lock .header,
+  body.fs-lock .tabs-bar,
+  body.fs-lock .cam-selector { visibility: hidden !important; pointer-events: none !important; }
+  body.fs-lock .pc-stage-col { position: static !important; z-index: auto !important; }
+  .player-wrap.fs-active {
+    position: fixed !important; inset: 0 !important; top: 0 !important; left: 0 !important;
+    width: 100vw !important; height: 100dvh !important;
+    max-width: none !important; max-height: none !important;
+    z-index: 99999 !important;
+  }
+  .player-wrap.fs-active.hud-hidden .hud-bottom {
+    opacity: 1 !important; background: transparent !important; pointer-events: none !important;
+  }
+  .player-wrap.fs-active.hud-hidden .hud-bottom > :not(:last-child),
+  .player-wrap.fs-active.hud-hidden .hud-bottom > .hud-group:last-child > :not(#hudFsBtn) {
+    opacity: 0 !important; pointer-events: none !important;
+  }
+  .player-wrap.fs-active.hud-hidden #hudFsBtn {
+    opacity: 0.78 !important; pointer-events: auto !important;
+  }
+  /* v86: Equal-width speed button grid */
+  .speed-grid {
+    display: grid; grid-template-columns: repeat(6, minmax(0, 1fr));
+    gap: 5px; width: 100%; margin-top: 4px;
+  }
+  .speed-grid .nudge-btn { flex: unset; width: 100%; padding: 5px 4px; }
+  @media (max-width: 420px) {
+    .speed-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  }
 </style>
 </head>
 <body>
+  <div id="globalActionToast" role="status" aria-live="polite"></div>
   <div class="header">
     <div class="title">
       <span style="display:inline-flex;align-items:center;gap:5px;white-space:nowrap;"><img src="header-badge-128.png?v=32" alt="" style="width:22px;height:22px;border-radius:5.5px;box-shadow:0 2px 8px rgba(56,189,248,0.35);vertical-align:middle;">全屋 2K</span>
@@ -1368,12 +1413,14 @@
       <button class="nudge-btn" onclick="nudgeVideo(10)">+10秒</button>
       <button class="nudge-btn" onclick="nudgeVideo(30)">+30秒</button>
       <button class="nudge-btn" onclick="nudgeVideo(300)">+5分 ⏩</button>
-      <button class="nudge-btn" id="spd0.5" onclick="setSpeed(0.5)">0.5x</button>
-      <button class="nudge-btn spd-active" id="spd1" onclick="setSpeed(1)">1.0x</button>
-      <button class="nudge-btn" id="spd1.5" onclick="setSpeed(1.5)">1.5x</button>
-      <button class="nudge-btn" id="spd2" onclick="setSpeed(2)">2.0x</button>
-      <button class="nudge-btn" id="spd4" onclick="setSpeed(4)">4.0x</button>
-      <button class="nudge-btn" id="spd8" onclick="setSpeed(8)">8.0x</button>
+      <div class="speed-grid">
+        <button class="nudge-btn" id="spd0.5" onclick="setSpeed(0.5)">0.5x</button>
+        <button class="nudge-btn spd-active" id="spd1" onclick="setSpeed(1)">1.0x</button>
+        <button class="nudge-btn" id="spd1.5" onclick="setSpeed(1.5)">1.5x</button>
+        <button class="nudge-btn" id="spd2" onclick="setSpeed(2)">2.0x</button>
+        <button class="nudge-btn" id="spd4" onclick="setSpeed(4)">4.0x</button>
+        <button class="nudge-btn" id="spd8" onclick="setSpeed(8)">8.0x</button>
+      </div>
     </div>
 
     <div class="card-title" style="margin-bottom:6px;">
@@ -1448,7 +1495,7 @@
   </div><!-- /.pc-side-col -->
   </div><!-- /.pc-cockpit-grid -->
   <div class="ios-tip">
-    🕒 <b>全屋 2K 统一回看版 v85（真 2K 零损直录 · 手机/桌面同源 · 桌面直读 F 盘原画）</b>：打开即看最近 2 小时 1 分钟分段回看，一键切换 F 盘 48h 真 2K 原画、云盘/队列 2K 剪辑精华（含北京时间章节）与 AI 事件/大门门铃。
+    🕒 <b>全屋 2K 统一回看版 v86（真 2K 零损直录 · 手机/桌面同源 · 桌面直读 F 盘原画）</b>：打开即看最近 2 小时 1 分钟分段回看，一键切换 F 盘 48h 真 2K 原画、云盘/队列 2K 剪辑精华（含北京时间章节）与 AI 事件/大门门铃。
   </div>
 
 <script>
@@ -1552,6 +1599,16 @@ function showLoadingToast(msg, durMs) {
   clearTimeout(window._loadToastTid);
   window._loadToastTid = setTimeout(() => { el.style.display = 'none'; }, durMs || 8000);
 }
+
+function showGlobalToast(msg, durMs) {
+  const el = document.getElementById('globalActionToast');
+  if (!el) { showLoadingToast(msg, durMs); return; }
+  el.textContent = msg || '';
+  el.style.display = 'block';
+  clearTimeout(window._globalToastTid);
+  window._globalToastTid = setTimeout(() => { el.style.display = 'none'; }, durMs || 3400);
+}
+window.showGlobalToast = showGlobalToast;
 
 function hideLoadingToast() {
   const el = document.getElementById('loadingToast');
@@ -2399,7 +2456,14 @@ function updatePanelsVisibility() {
 function switchTab(tab, subMode) {
   if (tab === 'live') { tab = 'recent'; }
   currentTab = tab;
-  if (tab === 'cloud' && subMode) cloudViewMode = subMode;
+  if (tab === 'cloud' && subMode) {
+    const modeChanged = (cloudViewMode !== subMode);
+    cloudViewMode = subMode;
+    if (modeChanged) {
+      const sel = document.getElementById('cloudDateSelect');
+      if (sel) sel.innerHTML = '<option value="">⏳ 加载日期中...</option>';
+    }
+  }
   const tLive = document.getElementById('tabLive');
   if (tLive) tLive.classList.toggle('active', false);
   const tAi = document.getElementById('tabAi');
@@ -2491,6 +2555,10 @@ function selectCam(camName, idx) {
     cloudData = null;
     currentCloudFile = null;
     if (typeof hideCodecWarn === 'function') hideCodecWarn();
+    const pcFnReset = document.getElementById('pcFileName');
+    if (pcFnReset) { pcFnReset.textContent = '切换镜头中...'; pcFnReset.title = ''; }
+    const pcResReset = document.getElementById('pcResPill');
+    if (pcResReset) pcResReset.style.display = 'none';
     const fGrid = document.getElementById('cloudFileGrid');
     if (fGrid) fGrid.innerHTML = '<span style="font-size:12px;color:var(--muted);">⏳ 正在加载当前房间录像...</span>';
     const hlGrid = document.getElementById('highlightsGrid');
@@ -3556,12 +3624,25 @@ function populateCloudDateSelect() {
 function clearCloudPlayerEmpty(selDate) {
   currentCloudFile = null;
   if (typeof hideCodecWarn === 'function') hideCodecWarn();
-  try { if (activeVid) activeVid.pause(); } catch (e) {}
+  ['videoA', 'videoB', 'dbTopVideo', 'dbBotVideo'].forEach(id => {
+    const v = document.getElementById(id);
+    if (v) {
+      try { v.pause(); v.removeAttribute('src'); v.load(); } catch (e) {}
+    }
+  });
+  ['highlightChaptersBox', 'highlightsBox', 'cloudTimelineBox', 'dailySmartBriefBox'].forEach(id => {
+    const el = document.getElementById(id);
+    if (el) el.style.display = 'none';
+  });
+  ['hlChapGrid', 'highlightsGrid'].forEach(id => {
+    const el = document.getElementById(id);
+    if (el) el.innerHTML = '';
+  });
   const tSpec = document.getElementById('teleSpec');
   if (tSpec) tSpec.textContent = `📅 ${selDate || '所选日期'} 暂无该模式录像`;
   const pcFn = document.getElementById('pcFileName');
-  if (pcFn) pcFn.textContent = `${selDate || '所选日期'} 暂无录像`;
-  showLoadingToast(`📅 ${selDate || '所选日期'} 暂无该模式录像`, 2200);
+  if (pcFn) { pcFn.textContent = `${selDate || '所选日期'} 暂无录像`; pcFn.title = ''; }
+  if (typeof showGlobalToast === 'function') showGlobalToast(`📅 ${selDate || '所选日期'} 暂无该模式录像`, 2600);
 }
 
 async function loadCloudArchive(cam, dateStr, autoPlayLatest, userPickedDate) {
@@ -4126,6 +4207,8 @@ function playCloudFile(f, offsetSec) {
   destroyAllHls();
   currentCloudFile = f;
   currentCloudOffset = Math.max(0, Math.floor(offsetSec || 0));
+  const pcFnCloud = document.getElementById('pcFileName');
+  if (pcFnCloud && f && f.name) { pcFnCloud.textContent = f.name; pcFnCloud.title = f.name; }
   updatePanelsVisibility();
   const isDbDual = Boolean(currentCam === '大门_小米智能门铃4Pro' && f && f.bot_url);
   if (isDbDual) {
@@ -4943,7 +5026,7 @@ function jumpCloudEvent(dir, onlySound) {
 async function openInWMP() {
   const h = location.hostname || '';
   if (h !== '127.0.0.1' && h !== 'localhost' && h !== '::1') {
-    showLoadingToast('💡 「系统播放器连播」仅在台式机本地 (127.0.0.1) 可用，远程请用「⬇️ 下载原片」', 3200);
+    showGlobalToast('💡 「系统播放器连播」仅在台式机本地 (127.0.0.1) 可用，远程请点「⬇️ 下载原片」', 3600);
     return;
   }
   const segs = getCamSegs();
@@ -7027,6 +7110,11 @@ document.addEventListener('keydown', (e) => {
     return h === '127.0.0.1' || h === 'localhost' || h === '::1';
   }
   function getActiveVideoEl() {
+    const pw = document.getElementById('playerWrap');
+    if (pw && pw.classList.contains('doorbell-split')) {
+      const dbTop = document.getElementById('dbTopVideo');
+      if (dbTop && (dbTop.currentSrc || dbTop.src)) return dbTop;
+    }
     const va = document.getElementById('videoA');
     const vb = document.getElementById('videoB');
     if (vb && parseFloat(getComputedStyle(vb).opacity || '0') > 0.5 && (vb.currentSrc || vb.src)) return vb;
@@ -7085,7 +7173,8 @@ document.addEventListener('keydown', (e) => {
 
   window.openCurrentVideoLocal = async function(mode) {
     if (!isLocalDesktop()) {
-      if (typeof showLoadingToast === 'function') showLoadingToast('💡 本机直开仅在台式机本地 (127.0.0.1) 可用，远程请点「⬇️ 下载原片」或「✂️ 截30秒」', 3200);
+      const actLabel = (mode === 'reveal') ? '定位本机文件' : '本机播放器';
+      if (typeof showGlobalToast === 'function') showGlobalToast(`💡 「${actLabel}」仅在台式机本地 (127.0.0.1) 可用，公网远程请点「⬇️ 下载原片」或「✂️ 截30秒」`, 3600);
       return;
     }
     const rel = getCurrentRelUrl();
@@ -7105,7 +7194,7 @@ document.addEventListener('keydown', (e) => {
 
   window.openLocalStorageFolder = async function(tier) {
     if (!isLocalDesktop()) {
-      if (typeof showLoadingToast === 'function') showLoadingToast('💡 打开 F 盘目录仅在台式机本机 (127.0.0.1) 访问时可用', 2800);
+      if (typeof showGlobalToast === 'function') showGlobalToast('💡 「F盘48h原画」本地目录仅在台式机本机 (127.0.0.1) 可用，公网请直接在此页切换「本地48h」回看', 3600);
       return;
     }
     try {
