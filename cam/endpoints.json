@@ -1,16 +1,14 @@
 {
-  "tunnel": "https://starhome73.cpolar.top",
-  "tunnel_tailscale": "https://home-2k-nvr.tail9aab94.ts.net",
+  "tunnel": "https://schedule-forming-significantly-cayman.trycloudflare.com",
+  "tunnel_tailscale": "",
   "lan_wifi": "http://192.168.1.138:15443",
   "lan_hotspot": "http://192.168.137.1:15443",
   "lan_gateway": "http://1999.config.com:15443",
-  "ipv6_direct": "http://[240e:363:3d48:d400:4425:6db0:d294:63f4]:47822",
+  "ipv6_direct": "http://[240e:363:3d48:d400:118d:d7e9:6c9b:4db6]:47822",
   "permanent_pwa": "https://xia1490711684-png.github.io/family-pwa/cam/",
-  "updated": "2027-01-01 17:08:38",
-  "tunnel_cf": "https://rail-text-las-armor.trycloudflare.com",
-  "tunnel_cpolar": "https://starhome73.cpolar.top",
-  "china_direct": true,
+  "updated": "2027-01-02 09:04:23",
+  "tunnel_cf": "https://schedule-forming-significantly-cayman.trycloudflare.com",
   "gw_wan_ipv6_15443": "http://[240e:360:3c06:9dce:3a9e:80ff:feda:67e7]:15443",
   "cn_ipv4_direct": "http://117.65.158.72:15443",
-  "cn_ipv6_15443": "http://[240e:363:3d48:d400:4425:6db0:d294:63f4]:15443"
+  "cn_ipv6_15443": "http://[240e:363:3d48:d400:118d:d7e9:6c9b:4db6]:15443"
 }
